@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'WAVE CLUB Store — Camisas de taller',
-  description: 'Tienda WAVE CLUB: camisas de algodón con serigrafía de taller. Drop 01 disponible bajo pedido.',
+  title: 'WAVE CLUB Studio — Camisas con gráficos originales',
+  description: 'Camisas de algodón con gráficos originales, hechas en series pequeñas. Descubre el Drop 01 de WAVE CLUB Studio.',
   icons: {
     icon: '/icon.svg',
   },

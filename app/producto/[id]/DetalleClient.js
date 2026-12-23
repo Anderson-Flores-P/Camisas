@@ -1,24 +1,40 @@
 'use client';
+
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import StoreHeader from '../../StoreHeader';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
+
+const TALLAS = ['S', 'M', 'L', 'XL'];
+
+function ProductArtwork({ product }) {
+  return (
+    <svg viewBox="0 0 440 440" className="campaign-shirt" role="img" aria-label={`Ilustración de ${product.nombre}`}>
+      <path d="m148 62-54 25-44 71 54 24 19-32v184h194V150l19 32 54-24-44-71-54-25-31 25h-82z" fill={product.color_base || '#172d3b'} stroke="#172d3b" strokeWidth="4" strokeLinejoin="round" />
+      <path d="m170 65 18 29 32 18 32-18 18-29m-50 47v195" fill="none" stroke="#c9f0fb" strokeWidth="3" opacity=".68" />
+      <circle cx="220" cy="202" r="45" fill="#c9f0fb" />
+      <path d="M194 202q26-31 52 0m-43 17q17 17 34 0" fill="none" stroke="#172d3b" strokeWidth="5" strokeLinecap="round" />
+      <text x="220" y="300" textAnchor="middle" fill="#c9f0fb" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="700" letterSpacing="3">{String(product.categoria || 'WAVE CLUB').toUpperCase().slice(0, 16)}</text>
+      <text x="220" y="326" textAnchor="middle" fill="#c9f0fb" fontFamily="Arial, sans-serif" fontSize="8" letterSpacing="2">WAVE CLUB / DROP 01</text>
+    </svg>
+  );
+}
 
 export default function DetalleClient({ prod, initialVars = [] }) {
   const WHATSAPP_TIENDA = '50379588735';
-  const [vars] = useState(initialVars);
   const [fotoIdx, setFotoIdx] = useState(0);
   const [talla, setTalla] = useState('M');
   const [nombre, setNombre] = useState('');
   const [wsp, setWsp] = useState('');
   const [msg, setMsg] = useState('');
 
-  if (!prod) return <div className="detail-wrap"><p className="kicker">No encontrado — <Link href="/">volver</Link></p></div>;
+  if (!prod) return <main className="detail-wrap"><p className="detail-kicker">Pieza no encontrada</p><h1>Volvamos a la colección.</h1><Link className="detail-back" href="/">← Ver camisas</Link></main>;
   const fotos = prod.fotos || [];
-  const stockTalla = vars.find((v) => v.talla === talla)?.stock ?? null;
+  const stockTalla = initialVars.find((variant) => variant.talla === talla)?.stock ?? null;
 
-  async function pedir(e) {
-    e.preventDefault();
+  async function pedir(event) {
+    event.preventDefault();
     const payload = {
       nombre_cliente: nombre || 'sin nombre',
       whatsapp: wsp || '',
@@ -27,84 +43,58 @@ export default function DetalleClient({ prod, initialVars = [] }) {
       estado: 'anotado',
     };
     if (!isSupabaseConfigured) {
-      setMsg('Anotado en modo maqueta. Conecta Supabase para guardar.');
+      setMsg(`Pedido anotado para ${prod.nombre}, talla ${talla}. Conecta Supabase para guardarlo.`);
       return;
     }
     const sb = getSupabase();
     const { error } = await sb.from('pedidos').insert(payload);
-    setMsg(error ? 'Error: ' + error.message : 'Pedido guardado — te escribimos por WhatsApp');
+    setMsg(error ? `No se pudo guardar el pedido: ${error.message}` : 'Pedido recibido. Te escribiremos para confirmar.');
   }
 
+  const whatsAppUrl = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, me interesa ${prod.nombre} en talla ${talla}.`)}`;
+
   return (
-    <div className="detail-wrap">
-      <Link className="btn-ink small" href="/" prefetch>← catálogo</Link>
+    <>
+      <StoreHeader />
+      <main className="detail-wrap">
+        <Link className="detail-back" href="/#coleccion" prefetch><span aria-hidden="true">←</span> Volver a la colección</Link>
       <div className="detail-grid">
         <div className="detail-photo">
+          <span className="detail-gallery-mark">WAVE CLUB · DROP 01</span>
           {fotos.length > 0 ? (
-            <>
-              <Image className="main" src={fotos[fotoIdx]} alt={prod.nombre} width={800} height={800} priority fetchPriority="high" sizes="(max-width: 840px) 100vw, 600px" style={{ width: '100%', height: 'auto' }} />
-              {fotos.length > 1 && (
-                <div className="thumbs">
-                  {fotos.map((f, i) => (
-                    <Image key={i} src={f} alt="" width={128} height={128} loading="lazy" className={i === fotoIdx ? 'active' : ''} onClick={() => setFotoIdx(i)} style={{ cursor: 'pointer' }} />
-                  ))}
-                </div>
-              )}
-              <p className="small-note" style={{ marginTop: 8 }}>Foto {fotoIdx + 1} de {fotos.length} — frente / detalle / atrás</p>
-            </>
-          ) : (
-            <p className="small-note">Sin fotos aún — sube desde /admin con “+ foto”.</p>
-          )}
+            <Image className="main" src={fotos[fotoIdx]} alt={`${prod.nombre}, foto ${fotoIdx + 1}`} width={900} height={900} priority fetchPriority="high" sizes="(max-width: 660px) 95vw, 58vw" />
+          ) : <ProductArtwork product={prod} />}
+          {fotos.length > 1 && <div className="thumbs" aria-label="Fotos del producto">{fotos.map((photo, index) => <button type="button" key={photo} className={index === fotoIdx ? 'active' : ''} onClick={() => setFotoIdx(index)} aria-label={`Ver foto ${index + 1}`}><Image src={photo} alt="" width={80} height={80} /></button>)}</div>}
         </div>
 
-        <div className="detail-info">
-          <p className="kicker">Serigrafía en taller · {prod.categoria || 'General'}</p>
-          <h1>{prod.nombre}</h1>
-          <p className="detail-price"><strong>$ {prod.precio}</strong></p>
-          {prod.descripcion ? <p className="detail-desc">{prod.descripcion}</p> : null}
-          <dl className="specs">
-            <div><dt>Tela</dt><dd>{prod.tela || '—'}</dd></div>
-            <div><dt>Corte</dt><dd>{prod.corte || '—'}</dd></div>
-            <div><dt>Estampado</dt><dd>{prod.estampado || '—'}</dd></div>
+        <section className="detail-info" aria-labelledby="product-title">
+          <p className="detail-kicker">{prod.categoria || 'Wave Club'} <span>·</span> Edición corta</p>
+          <h1 id="product-title">{prod.nombre}</h1>
+          <p className="detail-price">$ {Number(prod.precio).toFixed(2)}</p>
+          <p className="detail-desc">{prod.descripcion || 'Una camisa de algodón con gráfico original, pensada para acompañar tu día y seguir viéndose bien con el uso.'}</p>
+          <dl className="detail-specs">
+            <div><dt>Material</dt><dd>{prod.tela || 'Algodón 220 g'}</dd></div>
+            <div><dt>Corte</dt><dd>{prod.corte || 'Recto'}</dd></div>
+            <div><dt>Impresión</dt><dd>{prod.estampado || 'Serigrafía'}</dd></div>
           </dl>
-
-          <p className="label" style={{ marginTop: 14 }}>Talla — stock real</p>
-          <div className="sizes">
-            {['S', 'M', 'L', 'XL'].map((t) => {
-              const st = vars.find((v) => v.talla === t)?.stock;
-              return (
-                <button key={t} className={`size ${talla === t ? 'active' : ''}`} onClick={() => setTalla(t)} title={st !== undefined ? `stock: ${st}` : ''}>
-                  {t}
-                </button>
-              );
+          <p className="detail-size-label">Selecciona tu talla <span>Guía S — XL</span></p>
+          <div className="detail-sizes" role="group" aria-label="Talla">
+            {TALLAS.map((size) => {
+              const stock = initialVars.find((variant) => variant.talla === size)?.stock;
+              return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => setTalla(size)} aria-pressed={talla === size} title={stock === undefined ? size : `${size}: ${stock} disponibles`}>{size}</button>;
             })}
           </div>
-          <p className="size-picked">
-            {stockTalla === null ? 'Stock no cargado — créalo en /admin' : stockTalla > 0 ? `Hay ${stockTalla} en talla ${talla}` : `Agotado en ${talla} por ahora`}
-          </p>
-          <table className="stock-table">
-            <tbody>
-              {vars.map((v) => (
-                <tr key={v.id}><td>Talla {v.talla}</td><td>{v.stock} disp.</td></tr>
-              ))}
-            </tbody>
-          </table>
-
-          <form onSubmit={pedir} style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 14 }}>
-            <input className="input" placeholder="Tu nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} />
-            <input className="input" placeholder="Tu WhatsApp" value={wsp} onChange={(e) => setWsp(e.target.value)} />
-            <button className="btn-ink primary" type="submit" disabled={stockTalla === 0}>
-              {stockTalla === 0 ? 'Agotado en esta talla' : `Pedir talla ${talla}`}
-            </button>
+          <p className="size-picked">{stockTalla === null ? 'Talla disponible bajo consulta.' : stockTalla > 0 ? `Hay ${stockTalla} unidades en talla ${talla}.` : `Por ahora no hay stock en talla ${talla}.`}</p>
+          <form onSubmit={pedir} className="detail-form">
+            <label className="visually-hidden" htmlFor="detail-name">Tu nombre</label><input id="detail-name" className="input" placeholder="Tu nombre" autoComplete="name" value={nombre} onChange={(event) => setNombre(event.target.value)} />
+            <label className="visually-hidden" htmlFor="detail-phone">Tu WhatsApp</label><input id="detail-phone" className="input" placeholder="Tu WhatsApp" autoComplete="tel" inputMode="tel" value={wsp} onChange={(event) => setWsp(event.target.value)} />
+            <div className="detail-actions"><button className="submit-order" type="submit" disabled={stockTalla === 0}>Anotar talla {talla} <span aria-hidden="true">↗</span></button><a className="detail-whatsapp" target="_blank" rel="noreferrer" href={whatsAppUrl}>WhatsApp</a></div>
           </form>
-          {msg && <p className="mode-note" style={{ background: '#f7f2e6', color: '#1c1a16', border: '1.5px solid #1c1a16' }}>{msg}</p>}
-          <p style={{ marginTop: 10 }}>
-              <a className="btn-ink" target="_blank" rel="noreferrer" href={`https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, quiero ${prod.nombre} talla ${talla}`)}`}>
-              Preguntar por WhatsApp
-            </a>
-          </p>
-        </div>
+          {msg && <p className="detail-message" role="status" aria-live="polite">{msg}</p>}
+          {initialVars.length > 0 && <table className="stock-table" aria-label="Disponibilidad por talla"><tbody>{initialVars.map((variant) => <tr key={variant.id}><td>Talla {variant.talla}</td><td>{variant.stock} disponibles</td></tr>)}</tbody></table>}
+        </section>
       </div>
-    </div>
+      </main>
+    </>
   );
 }

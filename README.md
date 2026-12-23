@@ -1,64 +1,86 @@
-# nuevas camisas — taller / maqueta v2
+# Wave Club — tienda de camisas
 
-Maqueta solo visual de la futura tienda. No cobra, no guarda datos, no tiene backend. Sirve para ver **dónde va cada cosa y cómo se va a ver**.
+Aplicación web para mostrar y administrar un catálogo de camisas. Está construida con Next.js 14 (App Router) y React 18. Puede conectarse a Supabase para guardar productos, variantes, categorías, pedidos y fotos; también incluye datos de ejemplo para trabajar sin configurar Supabase.
 
-## Cómo abrirla
+## Requisitos
 
-Doble clic en `index.html`. No necesita internet ni instalar nada.
+- Node.js compatible con Next.js 14
+- npm
+- Supabase opcional (para persistencia compartida y almacenamiento de fotos)
 
+## Desarrollo local
+
+```bash
+npm install
+npm run dev
 ```
-Nuevas camisas/
-├── index.html   → estructura: portada, catálogo, mapa, pedido, pie
-├── styles.css   → diseño papel/tinta + animaciones
-├── script.js    → colores, tallas, anotados, modal, tilt
-└── README.md    → este archivo
+
+Abre [http://localhost:3000](http://localhost:3000). Para generar y ejecutar una compilación de producción:
+
+```bash
+npm run build
+npm start
 ```
 
-## Qué cambió en la v2 (porque la v1 se veía a IA)
+## Configuración
 
-La v1 tenía los tics típicos de IA: fondo oscuro con brillos morados/naranjas, glassmorphism, emojis por todos lados, textos genéricos tipo "✨ vista previa", tarjetas idénticas perfectas.
+Copia `.env.example` a `.env.local` y configura las variables:
 
-En la v2 lo cambié todo:
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://tu-proyecto.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=tu-clave-anon
+ADMIN_KEY=una-clave-larga-y-aleatoria
+```
 
-- **Estética de taller, no de startup:** fondo papel `#efe9db`, tinta negra, bordes gruesos, sombras duras, tipografía Georgia + Courier. Sin degradados neón.
-- **Textura:** grano sutil en toda la página para que no se vea plano digital.
-- **Imperfecciones a propósito:** tarjeta de foto ligeramente girada, cintas adhesivas en las esquinas, sello "muestra" girado, tarjetas del catálogo con rotación distinta, recuadros vacíos con borde punteado.
-- **Copy humano:** habla de "se imprime bajo pedido, tardamos 3 a 5 días", "mándame la foto y lo monto", precios en S/ 59.90 de ejemplo, borrador de mensaje de WhatsApp. Nada de "Descubre la revolución".
-- **Cero emojis en la UI:** solo texto, `[01]`, `·`, `→`. Lo único ilustrado es la camisa.
-- **Camisa más creíble:** el SVG ahora tiene arrugas (filtro turbulence), costuras punteadas, cuello con rib, etiqueta de talla M, y estampado con leve descalce como serigrafía real. Ya no es un vector plano perfecto.
-- **Animaciones que te gustaron, afinadas:** flotación más lenta y corta, marquesina más lenta (26s, estilo cinta de taller), aparición al scroll más sobria, tilt 3D leve en la foto solo en desktop. Quité el brillo cruzando y el bounce de etiquetas.
+Las dos variables de Supabase habilitan la conexión de la tienda y el panel. `ADMIN_KEY` protege el acceso a `/admin`; se valida en el servidor y no debe llevar el prefijo `NEXT_PUBLIC_`. Si no configuras Supabase, la portada usa datos de muestra y el panel guarda sus cambios en `localStorage` del navegador, así que esos cambios no se comparten entre dispositivos.
 
-## Dónde está cada cosa
+## Supabase
 
-1. **Arriba:** barra negra (aviso de drop) + menú fijo con logo, 3 enlaces y contador "Anotados".
-2. **Portada (#camisa):** a la izquierda título, selector de color con nombre real (Negro taller / Crudo / Azul trabajo / Verde), selector S–XL, precio y botones. A la derecha la camisa de referencia con cinta y nota a mano.
-3. **Cinta negra:** datos de taller en loop.
-4. **Catálogo (#catalogo):** 1 ficha real (SKU 001, tela/corte/estampado, precio, botón Anotar) + 3 huecos punteados para tus próximos diseños.
-5. **Mapa:** lista 01–04 que explica la página.
-6. **Pedido (#pedido):** propuesta de vender por WhatsApp con borrador de mensaje copiable a ojo.
-7. **Pie:** taller, contacto y horario de ejemplo + aviso de maqueta.
-8. **Extras:** modal "Ficha de la camisa" y toast "Anotado".
+En el SQL Editor del proyecto, aplica los archivos en este orden:
 
-## La camisa de referencia
+1. `supabase/schema.sql` — productos, variantes y pedidos.
+2. `supabase/migracion.sql` — columnas adicionales usadas por la aplicación.
+3. `supabase/categorias_tabla.sql` — tabla y datos iniciales de categorías.
+4. `supabase/storage.sql` — bucket público `fotos` para imágenes.
+5. `supabase/seguridad_rls.sql` — políticas RLS de las tablas y el bucket.
 
-- Es SVG en código, no foto, para que se vea decente sin fotos aún.
-- Cambia de color con los botones y se replica en la tarjeta del catálogo (mismo `fill`).
-- Cuando tengas fotos: reemplaza el `<svg class="shirt">` por `<img src="wave-negra-frente.jpg" alt="...">`. Te dejé el `figcaption` ya escrito como "Foto 1 — frente, sin modelo".
+`supabase/categorias.sql` y `supabase/ubicacion.sql` contienen cambios complementarios. `supabase/propuesta_rls_admin.sql` es una propuesta de endurecimiento que requiere adaptar la autenticación de Supabase; no la apliques como si el login actual del panel ya usara usuarios de Supabase.
 
-## Cómo editar rápido
+## Funciones
 
-- Precio/nombre: busca `Wave Club` o `59.90` en `index.html`.
-- Colores de tela: en `index.html` cambia `data-color` y `data-name`; en `script.js` no hay que tocar nada.
-- Agregar camisa: copia el `<article class="card empty">`, cámbiale el título y el precio.
-- WhatsApp real: en la sección pedido cambia el `href="#"` por `https://wa.me/51XXXXXXXXX?text=Hola...`.
-- Quitar grano: borra el `<div class="grain">` y su CSS.
+- **Tienda (`/`)**: muestra productos, destacados, categorías, precio, tallas y stock; incluye selección de color y talla.
+- **Ficha (`/producto/[id]`)**: presenta el detalle de un producto y permite iniciar un pedido.
+- **Panel (`/admin`)**: inicia sesión con `ADMIN_KEY` y permite administrar productos, categorías, imágenes, variantes/stock y pedidos.
+- **Fotos**: el panel reduce las imágenes antes de subirlas al bucket `fotos` de Supabase Storage.
+- **Pedidos**: se guardan en Supabase cuando está configurado; sin conexión se muestran mensajes de maqueta.
 
-## Pendiente para cuando sea tienda real
+## Diseño de la tienda
 
-- Fotos frente + atrás por cada diseño.
-- Tabla de medidas en cm por talla.
-- Precios y stock finales.
-- Definir si el pedido queda en WhatsApp o pasamos a carrito con pagos.
+La portada y las fichas comparten una identidad visual en tonos `#C9F0FB`, `#B4D8F2`, `#99BDDD`, `#86A3CE` y `#6E87BC`. La experiencia organiza la colección con una campaña destacada, navegación por categorías, búsqueda y fichas de producto con selección de talla y pedido.
 
----
-v2 hecha el 2026-10-06. Si algo sigue oliendo a IA dime qué parte y la ajusto puntual.
+En `/propuestas` está la vista final Denim clásico (opción 5), aplicada a la tienda de ejemplo.
+
+## Estructura principal
+
+```text
+app/                    Rutas, páginas y componentes de Next.js
+app/api/admin/          Rutas de inicio, consulta y cierre de sesión
+lib/                    Cliente de Supabase, datos de muestra y autenticación
+supabase/               Esquema, migraciones y políticas SQL
+scripts/                Utilidades del proyecto
+tests/                  Pruebas automatizadas existentes
+index.html              Maqueta estática anterior
+script.js, styles.css   Recursos de esa maqueta
+```
+
+La aplicación vigente es la de `app/`. `index.html`, `script.js` y `styles.css` pertenecen a una maqueta estática anterior y no son el punto de entrada de Next.js.
+
+## Comandos disponibles
+
+| Comando | Acción |
+| --- | --- |
+| `npm run dev` | Inicia Next.js en modo desarrollo. |
+| `npm run build` | Genera la compilación de producción. |
+| `npm start` | Sirve la compilación generada. |
+
+El `package.json` no define actualmente un comando `npm test`; los archivos de `tests/` son pruebas existentes que pueden ejecutarse con Node según su contenido.
