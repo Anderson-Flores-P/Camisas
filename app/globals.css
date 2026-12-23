@@ -389,7 +389,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .store-footer p { margin: 0; }
   .detail-wrap, .admin-wrap { padding: 23px 17px 58px; }
   .detail-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 15px; }
-  .detail-photo { min-height: 0; aspect-ratio: 1 / 1.05; padding: 19px; }
+  .detail-photo { min-height: 0; aspect-ratio: 1 / 1.05; padding: 58px 14px 66px; place-items: start center; }
+  .detail-photo img.main { max-height: calc(100vw - 155px); }
   .detail-info { position: static; padding: 0; }
   .detail-info h1 { font-size: 3rem; }
   .detail-specs { gap: 5px; }
