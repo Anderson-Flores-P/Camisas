@@ -245,12 +245,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .detail-size-label span { margin-left: 7px; color: var(--muted); font-weight: 500; }
 .detail-sizes { display: flex; gap: 7px; }
 .detail-size { width: 42px; height: 40px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--ink); font-size: .65rem; font-weight: 800; cursor: pointer; }
+.detail-size { transition: transform 180ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
+.detail-size:hover { transform: translateY(-2px); }
 .detail-size.active { border-color: var(--ink); background: var(--ink); color: var(--sky-100); }
 .size-picked { min-height: 18px; margin: 7px 0 0; color: var(--muted); font-size: .6rem; }
 .detail-form { display: grid; gap: 8px; margin-top: 20px; }
 .detail-form .input { min-height: 41px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--ink); font-size: .71rem; }
 .detail-actions { display: flex; gap: 8px; margin-top: 4px; }
 .detail-actions .submit-order { flex: 1; margin: 0; }
+.detail-actions .submit-order, .detail-whatsapp { transition: transform 180ms var(--ease-out), box-shadow 180ms ease, background-color 180ms ease; }
+.detail-actions .submit-order:hover:not(:disabled), .detail-whatsapp:hover { transform: translateY(-2px); box-shadow: 0 7px 16px rgba(42,77,103,.14); }
+.detail-actions .submit-order:active:not(:disabled), .detail-whatsapp:active { transform: scale(.98); }
 .detail-whatsapp { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; padding: 0 13px; border: 1px solid var(--sky-500); border-radius: 4px; color: var(--ink); font-size: .65rem; font-weight: 800; text-decoration: none; }
 .detail-message { margin: 12px 0 0; padding: 11px; border-radius: 4px; background: var(--sky-100); color: var(--ink); font-size: .68rem; }
 .stock-table { width: 100%; margin-top: 17px; border-collapse: collapse; }
@@ -434,3 +439,15 @@ html.motion-ready .shop-card,
 html.motion-ready .studio-note,
 html.motion-ready .order-intro,
 html.motion-ready .order-form { opacity: 0; }
+html.motion-ready .detail-back,
+html.motion-ready .detail-photo,
+html.motion-ready .detail-kicker,
+html.motion-ready .detail-info h1,
+html.motion-ready .detail-price,
+html.motion-ready .detail-desc,
+html.motion-ready .detail-specs > div,
+html.motion-ready .detail-size-label,
+html.motion-ready .detail-size,
+html.motion-ready .size-picked,
+html.motion-ready .detail-form,
+html.motion-ready .stock-table { opacity: 0; }

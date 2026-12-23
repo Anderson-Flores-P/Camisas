@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 
@@ -28,6 +29,33 @@ export default function DetalleClient({ prod, initialVars = [] }) {
   const [nombre, setNombre] = useState('');
   const [wsp, setWsp] = useState('');
   const [msg, setMsg] = useState('');
+  const animationRoot = useRef(null);
+  const animationScope = useRef(null);
+
+  useEffect(() => {
+    const root = animationRoot.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    animationScope.current = createScope({ root }).add(() => {
+      createTimeline({ defaults: { duration: 520, ease: 'outCubic' } })
+        .add('.detail-back', { opacity: [0, 1], translateY: [8, 0] })
+        .add('.detail-photo', { opacity: [0, 1], translateY: [18, 0] }, '-=370')
+        .add('.detail-kicker', { opacity: [0, 1], translateY: [10, 0] }, '-=430')
+        .add('.detail-info h1', { opacity: [0, 1], translateY: [16, 0] }, '-=430')
+        .add('.detail-price, .detail-desc', { opacity: [0, 1], translateY: [10, 0] }, '-=390')
+        .add('.detail-specs > div', { opacity: [0, 1], translateY: [12, 0], delay: stagger(65) }, '-=370')
+        .add('.detail-size-label', { opacity: [0, 1], translateY: [10, 0] }, '-=300')
+        .add('.detail-size', { opacity: [0, 1], scale: [.94, 1], delay: stagger(55) }, '-=310')
+        .add('.size-picked', { opacity: [0, 1], translateY: [8, 0] }, '-=260')
+        .add('.detail-form', { opacity: [0, 1], translateY: [14, 0] }, '-=280')
+        .add('.stock-table', { opacity: [0, 1], translateY: [8, 0] }, '-=250');
+    });
+
+    return () => {
+      animationScope.current?.revert();
+      animationScope.current = null;
+    };
+  }, [prod?.id]);
 
   if (!prod) return <main className="detail-wrap"><p className="detail-kicker">Pieza no encontrada</p><h1>Volvamos a la colección.</h1><Link className="detail-back" href="/">← Ver camisas</Link></main>;
   const fotos = prod.fotos || [];
@@ -56,7 +84,7 @@ export default function DetalleClient({ prod, initialVars = [] }) {
   return (
     <>
       <StoreHeader />
-      <main className="detail-wrap">
+      <main ref={animationRoot} className="detail-wrap">
         <Link className="detail-back" href="/#coleccion" prefetch><span aria-hidden="true">←</span> Volver a la colección</Link>
       <div className="detail-grid">
         <div className="detail-photo">
