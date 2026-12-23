@@ -7,6 +7,11 @@ import StoreHeader from './StoreHeader';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
+const PROPUESTA_FINAL = {
+  id: '5',
+  nombre: 'Denim clásico',
+  colores: ['#C1DDF7', '#94BFDB', '#6D91B9', '#477092', '#2A4D67'],
+};
 const COLORES = [
   { hex: '#172d3b', name: 'Azul noche' },
   { hex: '#f3f6f3', name: 'Nube' },
@@ -50,7 +55,7 @@ function ProductCard({ product, stockMap, onAnotar, palette }) {
   );
 }
 
-export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], propuesta = null }) {
+export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], propuesta = PROPUESTA_FINAL }) {
   const [productos, setProductos] = useState(initialProductos);
   const [variantes, setVariantes] = useState(initialVariantes);
   const [cats, setCats] = useState(initialCats);
