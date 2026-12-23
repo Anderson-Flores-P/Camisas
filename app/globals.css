@@ -161,6 +161,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .shop-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; gap: 28px; }
 .shop-card { min-width: 0; height: 100%; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--white); box-shadow: 0 8px 24px rgba(25,52,74,.07); transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms var(--ease-out); }
 .shop-card:hover { transform: translateY(-3px); border-color: var(--sky-300); box-shadow: var(--shadow-card); }
+.product-visual .shop-image, .product-visual .campaign-shirt { transition: transform 480ms var(--ease-out); }
+.shop-card:hover .product-visual .shop-image, .shop-card:hover .product-visual .campaign-shirt { transform: scale(1.045) rotate(-1deg); }
 .product-visual { position: relative; height: 330px; min-height: 330px; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden; background: var(--sky-100); color: var(--ink); text-decoration: none; }
 .product-visual::before { content: ''; position: absolute; top: 15%; right: -17%; width: 62%; aspect-ratio: 1; border-radius: 50%; background: var(--sky-200); }
 .product-visual .campaign-shirt { width: min(80%,250px); }
@@ -418,3 +420,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .has-color-proposal .size-select button { background: var(--white); }
 .has-color-proposal .size-select button.is-selected { background: var(--sky-500); color: var(--sky-100); }
 .has-color-proposal .category-tabs button.selected { background: var(--sky-100); }
+
+html.motion-ready .campaign-kicker,
+html.motion-ready .campaign h1,
+html.motion-ready .campaign-description,
+html.motion-ready .campaign-controls,
+html.motion-ready .campaign-buy,
+html.motion-ready .campaign-meta,
+html.motion-ready .campaign-visual,
+html.motion-ready .qualities > div,
+html.motion-ready .collection-heading,
+html.motion-ready .shop-card,
+html.motion-ready .studio-note,
+html.motion-ready .order-intro,
+html.motion-ready .order-form { opacity: 0; }

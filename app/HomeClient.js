@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
@@ -68,6 +69,83 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   const [catTodoFiltro, setCatTodoFiltro] = useState('Todas');
   const [busqueda, setBusqueda] = useState('');
   const toastTimer = useRef(null);
+  const animationRoot = useRef(null);
+  const animationScope = useRef(null);
+  const productAnimationScope = useRef(null);
+
+  useEffect(() => {
+    const root = animationRoot.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let revealObserver;
+    animationScope.current = createScope({ root }).add(() => {
+      createTimeline({ defaults: { duration: 620, ease: 'outCubic' } })
+        .add('.campaign-kicker', { opacity: [0, 1], translateY: [12, 0] })
+        .add('.campaign h1', { opacity: [0, 1], translateY: [22, 0] }, '-=440')
+        .add('.campaign-description', { opacity: [0, 1], translateY: [14, 0] }, '-=430')
+        .add('.campaign-controls, .campaign-buy, .campaign-meta', { opacity: [0, 1], translateY: [12, 0], delay: 90 }, '-=420')
+        .add('.campaign-visual', { opacity: [0, 1], translateY: [20, 0], scale: [.985, 1] }, '-=520');
+
+      const revealItems = root.querySelectorAll('.qualities > div, .collection-heading, .studio-note, .order-intro, .order-form');
+      revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          revealObserver.unobserve(entry.target);
+          animationScope.current?.add(() => {
+            animate(entry.target, {
+              opacity: [0, 1],
+              translateY: [18, 0],
+              duration: 540,
+              ease: 'outCubic',
+            });
+          });
+        });
+      }, { threshold: 0.14, rootMargin: '0px 0px -36px 0px' });
+      revealItems.forEach((item) => revealObserver.observe(item));
+    });
+
+    return () => {
+      revealObserver?.disconnect();
+      animationScope.current?.revert();
+      animationScope.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const root = animationRoot.current;
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    productAnimationScope.current?.revert();
+    productAnimationScope.current = createScope({ root }).add(() => {
+      const cards = root.querySelectorAll('.shop-card');
+      cards.forEach((card, index) => {
+        animate(card, {
+          opacity: [0, 1],
+          translateY: [22, 0],
+          delay: (index % 4) * 80,
+          duration: 620,
+          ease: 'outCubic',
+          onComplete: () => card.style.removeProperty('transform'),
+          autoplay: onScroll({ target: card, enter: 'bottom 92%' }),
+        });
+        const shirt = card.querySelector('.shop-image, .campaign-shirt');
+        if (shirt) {
+          animate(shirt, {
+            scale: [.94, 1],
+            duration: 700,
+            ease: 'outCubic',
+            onComplete: () => shirt.style.removeProperty('transform'),
+            autoplay: onScroll({ target: card, enter: 'bottom 92%' }),
+          });
+        }
+      });
+    });
+
+    return () => {
+      productAnimationScope.current?.revert();
+      productAnimationScope.current = null;
+    };
+  }, [productos, catTodoFiltro, busqueda]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -146,7 +224,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   }
 
   return (
-    <div className={`storefront${propuesta ? ' has-color-proposal' : ''}`} style={temaStyle}>
+    <div ref={animationRoot} className={`storefront${propuesta ? ' has-color-proposal' : ''}`} style={temaStyle}>
       <StoreHeader count={count} />
 
       <main>

@@ -15,6 +15,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="es">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: "if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion-ready');" }} />
         {supabaseHost && <link rel="preconnect" href={supabaseHost} crossOrigin="" />}
       </head>
       <body>
