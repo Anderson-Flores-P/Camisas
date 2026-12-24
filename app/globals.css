@@ -367,7 +367,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .visual-index { top: 12%; left: 2%; width: 40px; height: 40px; font-size: .43rem; }
   .visual-side-note { right: 4px; font-size: .42rem; }
   .visual-caption { right: 13px; bottom: 12px; left: 13px; font-size: .5rem; }
-  .qualities { margin: 0 17px; padding: 0; grid-template-columns: 1fr; gap: 10px; }
+  .qualities { margin: 0 17px; padding: 0; grid-template-columns: 1fr; gap: 18px; }
   .qualities > div, .qualities > div:first-child { min-height: 70px; padding: 12px 14px; border: 1px solid var(--line); }
   .qualities > div:last-child { border: 1px solid var(--line); }
   .collection-section { padding: 62px 17px 68px; }
