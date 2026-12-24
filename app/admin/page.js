@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { animate, createScope, stagger } from 'animejs';
 import { getSupabase, isSupabaseConfigured } from '../../lib/supabase';
 import { mockCategorias } from '../../lib/mock';
 
@@ -7,6 +8,7 @@ const TALLAS = ['S', 'M', 'L', 'XL'];
 const ESTADOS = ['anotado', 'confirmado', 'impreso', 'entregado', 'cancelado'];
 
 export default function Admin() {
+  const adminRoot = useRef(null);
   const [ok, setOk] = useState(null); // null = verificando, false = login, true = dentro
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,6 +34,24 @@ export default function Admin() {
 
   useEffect(() => {
     if (ok === true) load();
+  }, [ok]);
+
+  useEffect(() => {
+    if (ok === null || !adminRoot.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const scope = createScope({ root: adminRoot.current }).add(() => {
+      if (ok) {
+        animate('.admin-wrap > .kicker, .admin-wrap > h2, .admin-wrap > .mode-note, .admin-bar', {
+          opacity: [0, 1], translateY: [12, 0], duration: 520, delay: stagger(65), ease: 'outCubic',
+        });
+        animate('.admin-card', {
+          opacity: [0, 1], translateY: [18, 0], duration: 560, delay: stagger(85, { start: 140 }), ease: 'outCubic',
+        });
+      } else {
+        animate('.login-aside', { opacity: [0, 1], translateX: [-18, 0], duration: 640, ease: 'outCubic' });
+        animate('.login-card', { opacity: [0, 1], translateY: [16, 0], duration: 600, delay: 100, ease: 'outCubic' });
+      }
+    });
+    return () => scope.revert();
   }, [ok]);
 
   async function load() {
@@ -336,7 +356,7 @@ export default function Admin() {
 
   if (ok === null) {
     return (
-      <div className="admin-wrap login-wrap">
+      <div ref={adminRoot} className="admin-wrap login-wrap">
         <div className="login-card">
           <p className="kicker">Taller — acceso privado</p>
           <p className="login-sub">Verificando acceso…</p>
@@ -347,7 +367,7 @@ export default function Admin() {
 
   if (!ok) {
     return (
-      <div className="admin-wrap login-wrap">
+      <div ref={adminRoot} className="admin-wrap login-wrap">
         <div className="login-layout">
           <aside className="login-aside">
             <a className="login-brand" href="/">WAVE CLUB <span>CONTROL ROOM</span></a>
@@ -389,7 +409,7 @@ export default function Admin() {
   }
 
   return (
-    <div className="admin-wrap">
+    <div ref={adminRoot} className="admin-wrap">
       <p className="kicker">Taller — admin</p>
       <h2>Productos · Stock · Pedidos</h2>
       {!isSupabaseConfigured && <p className="mode-note">MODO MAQUETA: sin Supabase, se guarda en tu navegador. Pega tus keys en .env.local para modo real.</p>}
