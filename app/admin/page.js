@@ -348,30 +348,41 @@ export default function Admin() {
   if (!ok) {
     return (
       <div className="admin-wrap login-wrap">
-        <div className="login-card">
+        <div className="login-layout">
+          <aside className="login-aside">
+            <a className="login-brand" href="/">WAVE CLUB <span>CONTROL ROOM</span></a>
+            <div className="login-aside-copy">
+              <span>01 / TALLER DIGITAL</span>
+              <h2>Tu tienda,<br /><i>bajo control.</i></h2>
+              <p>Gestiona el catálogo, revisa el stock y sigue cada pedido desde un solo lugar.</p>
+            </div>
+            <div className="login-aside-foot"><span>ADMINISTRACIÓN PRIVADA</span><span>© WAVE CLUB</span></div>
+          </aside>
+          <div className="login-card">
           <span className="tape t1" />
           <span className="tape t2" />
-          <p className="kicker">Taller — acceso privado</p>
-          <h2>Entrar al taller</h2>
-          <p className="login-sub">Zona privada. Ingresa tu clave de taller para gestionar productos, stock y pedidos.</p>
+          <p className="kicker">Acceso de administrador</p>
+          <h2>Qué bueno<br />tenerte de vuelta.</h2>
+          <p className="login-sub">Ingresa tu clave para abrir el panel del taller.</p>
           <form onSubmit={login} className="login-form">
-            <label className="label" htmlFor="admin-key">Clave de taller</label>
+            <label className="label" htmlFor="admin-key">CLAVE DE ACCESO</label>
             <input
               id="admin-key"
               className="input"
               type="password"
-              placeholder="••••••••"
+              placeholder="Escribe tu clave"
               autoComplete="current-password"
               autoFocus
               value={key}
               onChange={(e) => setKey(e.target.value)}
             />
             <button className="btn-ink primary" type="submit" disabled={busy || !key}>
-              {busy ? 'Verificando…' : 'Entrar'}
+              {busy ? 'Verificando…' : <>Entrar al panel <span aria-hidden="true">→</span></>}
             </button>
           </form>
           {msg && <p className="login-error">{msg}</p>}
-          <a className="login-back" href="/">← volver a la tienda</a>
+          <a className="login-back" href="/">← Regresar a la tienda</a>
+          </div>
         </div>
       </div>
     );
