@@ -355,7 +355,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .bag-link { min-height: 35px; gap: 7px; padding-left: 10px; font-size: .61rem; }
   .bag-link span { min-width: 25px; height: 25px; }
   .mobile-nav-toggle { display: inline-flex; align-items: center; justify-content: center; }
-  .campaign { grid-template-columns: 1fr; gap: 26px; min-height: 0; padding: 37px 17px 31px; }
+  .campaign { grid-template-columns: 1fr; gap: 26px; min-height: 0; margin-bottom: 24px; padding: 37px 17px 31px; }
   .campaign-copy { padding: 0 2px; }
   .campaign h1 { max-width: 530px; margin: 17px 0 11px; font-size: clamp(3.55rem,15.7vw,5.8rem); }
   .campaign-description { max-width: 450px; font-size: .86rem; }
