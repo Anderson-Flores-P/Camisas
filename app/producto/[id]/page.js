@@ -17,7 +17,7 @@ export async function generateStaticParams() {
 }
 
 export default async function Page({ params }) {
-  const { id } = params;
+  const { id } = await params;
   if (!isSupabaseConfigured) {
     const prod = mockProductos.find((p) => String(p.id) === String(id)) || mockProductos[0];
     const vars = mockVariantes.filter((v) => String(v.producto_id) === String(prod?.id));

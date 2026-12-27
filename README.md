@@ -1,10 +1,10 @@
 # Wave Club — tienda de camisas
 
-Aplicación web para mostrar y administrar un catálogo de camisas. Está construida con Next.js 14 (App Router) y React 18. Puede conectarse a Supabase para guardar productos, variantes, categorías, pedidos y fotos; también incluye datos de ejemplo para trabajar sin configurar Supabase.
+Aplicación web para mostrar y administrar un catálogo de camisas. Está construida con Next.js 16 (App Router) y React 19. Puede conectarse a Supabase para guardar productos, variantes, categorías, pedidos y fotos; también incluye datos de ejemplo para trabajar sin configurar Supabase.
 
 ## Requisitos
 
-- Node.js compatible con Next.js 14
+- Node.js compatible con Next.js 16 (20.9 o superior)
 - npm
 - Supabase opcional (para persistencia compartida y almacenamiento de fotos)
 
@@ -21,6 +21,14 @@ Abre [http://localhost:3000](http://localhost:3000). Para generar y ejecutar una
 npm run build
 npm start
 ```
+
+## Cloudflare Workers
+
+Esta aplicación utiliza rutas de servidor. Para desplegarla con OpenNext, crea un proyecto de **Workers** conectado al repositorio. La configuración está en `wrangler.jsonc` y `open-next.config.ts`.
+
+En la configuración de compilación de Workers usa `npm run cf:build` como comando de build y `npx wrangler deploy` como comando de despliegue. Configura las variables de entorno indicadas abajo en Cloudflare. Las variables `NEXT_PUBLIC_` deben estar disponibles durante el build.
+
+Para generar el paquete localmente ejecuta `npm run cf:build`. OpenNext recomienda Linux o WSL para compilar desde Windows.
 
 ## Configuración
 

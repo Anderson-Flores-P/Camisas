@@ -22,7 +22,7 @@ export async function POST(req) {
     return Response.json({ ok: false, error: 'Clave incorrecta' }, { status: 401 });
   }
   fallos.delete(ip);
-  cookies().set(ADMIN_COOKIE, signAdminSession(), {
+  (await cookies()).set(ADMIN_COOKIE, signAdminSession(), {
     httpOnly: true,
     sameSite: 'strict',
     path: '/',
