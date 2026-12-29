@@ -6,6 +6,7 @@ import BackLink from '../BackLink';
 import CartProvider, { useCart } from '../CartProvider';
 import { ProductTile } from './TiendaClient';
 import useCatalogMotion from './useCatalogMotion';
+import { sePuedeSolicitar } from '../../lib/tallas';
 
 function CatalogContent({ products, variants, unavailable, demo }) {
   const cart = useCart();
@@ -15,10 +16,10 @@ function CatalogContent({ products, variants, unavailable, demo }) {
   const [size, setSize] = useState('');
   const catalogRef = useRef(null);
   const categories = [...new Set(products.map((p) => p.categoria).filter(Boolean))].sort();
-  const colors = [...new Set(variants.filter((v) => Number(v.stock) > 0 && v.color).map((v) => v.color))].sort();
+  const colors = [...new Set(variants.filter((v) => sePuedeSolicitar(v) && v.color).map((v) => v.color))].sort();
   const visible = products.filter((p) => (!category || p.categoria === category) &&
     (p.nombre + ' ' + (p.categoria || '')).toLowerCase().includes(search.trim().toLowerCase()) &&
-    ((!color && !size) || variants.some((v) => String(v.producto_id) === String(p.id) && Number(v.stock) > 0 && (!color || v.color === color) && (!size || v.talla === size))));
+    ((!color && !size) || variants.some((v) => String(v.producto_id) === String(p.id) && sePuedeSolicitar(v) && (!color || v.color === color) && (!size || v.talla === size))));
   const filterKey = JSON.stringify([search, category, color, size, visible.map((p) => p.id)]);
   useCatalogMotion(catalogRef, filterKey, cart.count);
   return <div className="storefront tienda-page">

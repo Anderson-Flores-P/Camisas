@@ -1,13 +1,14 @@
 import CatalogClient from './CatalogClient';
 import { readCatalog } from '../../lib/catalog';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { mockProductos, mockVariantes } from '../../lib/mock';
+import { mockProductos } from '../../lib/mock';
+import { opcionesTalla } from '../../lib/tallas';
 
 export const metadata = { title: 'Todas las camisas | Wave Club' };
 export const revalidate = 30;
 
 export default async function TiendaPage() {
-  if (!isSupabaseConfigured) return <CatalogClient products={mockProductos} variants={mockVariantes} demo />;
+  if (!isSupabaseConfigured) return <CatalogClient products={mockProductos} variants={opcionesTalla(mockProductos)} demo />;
   try {
     const { products, variants } = await readCatalog();
     return <CatalogClient products={products} variants={variants} />;

@@ -7,7 +7,6 @@ import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
 import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
-import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 
@@ -64,24 +63,11 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
   const colores = [...new Set(initialVars.map((variant) => variant.color || 'Único'))];
   const color = colorElegido || colores[0] || 'Único';
   const variantesColor = initialVars.filter((variant) => (variant.color || 'Único') === color);
-  const stockTalla = variantesColor.find((variant) => variant.talla === talla)?.stock ?? (initialVars.length ? 0 : null);
 
-  async function pedir(event) {
+  function pedir(event) {
     event.preventDefault();
-    const payload = {
-      nombre_cliente: nombre || 'sin nombre',
-      whatsapp: wsp || '',
-      items: [{ producto_id: prod.id, nombre: prod.nombre, talla, color, cantidad: 1 }],
-      total: prod.precio,
-      estado: 'anotado',
-    };
-    if (!isSupabaseConfigured) {
-      setMsg(`Pedido anotado para ${prod.nombre}, talla ${talla}. Conecta Supabase para guardarlo.`);
-      return;
-    }
-    const sb = getSupabase();
-    const { error } = await sb.from('pedidos').insert(payload);
-    setMsg(error ? `No se pudo guardar el pedido: ${error.message}` : 'Pedido recibido. Te escribiremos para confirmar.');
+    window.open(whatsAppUrl, '_blank', 'noopener,noreferrer');
+    setMsg('Envía el mensaje en WhatsApp para confirmar tu solicitud.');
   }
 
   const whatsAppUrl = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, me interesa ${prod.nombre}, talla ${talla}, color ${color}.${nombre ? ` Soy ${nombre}.` : ''}${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`)}`;
@@ -114,16 +100,15 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
           <p className="detail-size-label">Selecciona tu talla <span>S — XL</span></p>
           <div className="detail-sizes" role="group" aria-label="Talla">
             {TALLAS.map((size) => {
-              const stock = variantesColor.find((variant) => variant.talla === size)?.stock ?? (initialVars.length ? 0 : undefined);
-              return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => { setTalla(size); setMsg(''); }} aria-pressed={talla === size} title={stock === undefined ? size : `${size}: ${stock > 0 ? 'Disponible' : 'Agotado'}`}>{size}</button>;
+              return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => { setTalla(size); setMsg(''); }} aria-pressed={talla === size}>{size}</button>;
             })}
           </div>
-          <p className="size-picked" aria-live="polite">{stockTalla === null ? 'Disponibilidad bajo consulta' : stockTalla > 0 ? 'Disponible' : 'Agotado'}</p>
+          <p className="size-picked" aria-live="polite">Disponibilidad bajo confirmación por WhatsApp</p>
           <SizeGuide />
           <form onSubmit={pedir} className="detail-form">
             <label className="visually-hidden" htmlFor="detail-name">Tu nombre</label><input id="detail-name" className="input" placeholder="Tu nombre" autoComplete="name" value={nombre} onChange={(event) => setNombre(event.target.value)} />
             <label className="visually-hidden" htmlFor="detail-phone">Tu WhatsApp</label><input id="detail-phone" className="input" placeholder="Tu WhatsApp" autoComplete="tel" inputMode="tel" value={wsp} onChange={(event) => setWsp(event.target.value)} />
-            <div className="detail-actions"><button className="submit-order" type="submit" disabled={stockTalla === 0}>Anotar pedido <span aria-hidden="true">↗</span></button>{stockTalla !== 0 && <a className="detail-whatsapp" target="_blank" rel="noreferrer" href={whatsAppUrl}>WhatsApp</a>}</div>
+            <div className="detail-actions"><button className="submit-order" type="submit">Solicitar por WhatsApp <span aria-hidden="true">↗</span></button></div>
           </form>
           {msg && <p className="detail-message" role="status" aria-live="polite">{msg}</p>}
         </section>

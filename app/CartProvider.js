@@ -20,7 +20,7 @@ export default function CartProvider({ products, variants, demo = false, childre
   const items = cart.flatMap((line) => {
     const variant = variantMap.get(line.id);
     const product = variant && productMap.get(String(variant.producto_id));
-    const qty = Math.min(line.qty, Number(variant?.stock || 0));
+    const qty = Math.min(line.qty, variant ? (variant.stock == null ? 99 : Number(variant.stock)) : 0);
     return product && qty > 0 ? [{ variant, product, qty }] : [];
   });
   const count = items.reduce((sum, item) => sum + item.qty, 0);
@@ -54,10 +54,11 @@ export default function CartProvider({ products, variants, demo = false, childre
 
   function changeQty(id, delta) {
     const key = String(id);
-    const max = Number(variantMap.get(key)?.stock || 0);
+    const option = variantMap.get(key);
+    const max = option ? (option.stock == null ? 99 : Number(option.stock)) : 0;
     if (max <= 0) return false;
     const current = Math.min(cart.find((line) => line.id === key)?.qty || 0, max);
-    if (current + delta > max) { setNotice('Ya agregaste la disponibilidad de esta variante.'); return false; }
+    if (current + delta > max) { setNotice('Alcanzaste el límite de cantidad para esta solicitud.'); return false; }
     setNotice('');
     setCart((lines) => {
       const existing = lines.find((line) => line.id === key);
@@ -67,7 +68,7 @@ export default function CartProvider({ products, variants, demo = false, childre
     return true;
   }
   const message = ['Hola, quiero pedir estas camisas:', ...items.map(({ product, variant, qty }) =>
-    qty + ' × ' + product.nombre + ' · ' + variant.talla + ' · ' + (variant.color || 'Único') + ' · ' + money(Number(product.precio) * qty)),
+    qty + ' × ' + product.nombre + ' · Talla ' + variant.talla + ' · ' + money(Number(product.precio) * qty)),
     'Total: ' + money(total), ...(customer.trim() ? ['Nombre: ' + customer.trim()] : [])].join('\n');
   const whatsapp = 'https://wa.me/50379588735?text=' + encodeURIComponent(message);
   return <CartContext.Provider value={{ add: (id) => changeQty(id, 1), openBag: () => { setNotice(''); setOpen(true); }, count }}>
@@ -76,7 +77,7 @@ export default function CartProvider({ products, variants, demo = false, childre
       <div className="tienda-dialog-content">
         <div className="tienda-cart-head"><h2>Tu bolsa</h2><button type="button" onClick={() => setOpen(false)} aria-label="Cerrar bolsa">×</button></div>
         <div className="tienda-cart-items">{items.length ? items.map(({ product, variant, qty }) => <div className="tienda-cart-item" key={variant.id}>
-          <strong>{product.nombre}</strong><small>{variant.talla} · {variant.color || 'Único'}</small>
+          <strong>{product.nombre}</strong><small>Talla {variant.talla}</small>
           <div><button type="button" onClick={() => changeQty(variant.id, -1)} aria-label={'Restar ' + product.nombre}>−</button><span>{qty}</span><button type="button" onClick={() => changeQty(variant.id, 1)} aria-label={'Sumar ' + product.nombre}>+</button><b>{money(Number(product.precio) * qty)}</b></div>
         </div>) : <p>Tu bolsa está vacía.</p>}</div>
         <div className="tienda-cart-bottom"><strong>Total <span>{money(total)}</span></strong>
