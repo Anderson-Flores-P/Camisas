@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
+import BrandLogo from '../../BrandLogo';
 import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
 
@@ -17,8 +18,8 @@ function ProductArtwork({ product }) {
       <path d="m170 65 18 29 32 18 32-18 18-29m-50 47v195" fill="none" stroke="#c9f0fb" strokeWidth="3" opacity=".68" />
       <circle cx="220" cy="202" r="45" fill="#c9f0fb" />
       <path d="M194 202q26-31 52 0m-43 17q17 17 34 0" fill="none" stroke="#172d3b" strokeWidth="5" strokeLinecap="round" />
-      <text x="220" y="300" textAnchor="middle" fill="#c9f0fb" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="700" letterSpacing="3">{String(product.categoria || 'WAVE CLUB').toUpperCase().slice(0, 16)}</text>
-      <text x="220" y="326" textAnchor="middle" fill="#c9f0fb" fontFamily="Arial, sans-serif" fontSize="8" letterSpacing="2">WAVE CLUB / DROP 01</text>
+      <text x="220" y="300" textAnchor="middle" fill="#c9f0fb" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="700" letterSpacing="3">{String(product.categoria || 'Colección').toUpperCase().slice(0, 16)}</text>
+      <image href="/wave-club-logo.png" x="185" y="312" width="70" height="38" style={{ filter: 'brightness(0) invert(1)' }} />
     </svg>
   );
 }
@@ -79,7 +80,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
         <BackLink className="detail-back" href={desdeTienda ? '/tienda' : '/#coleccion'}>{desdeTienda ? 'Volver a la tienda' : 'Volver a la colección'}</BackLink>
       <div className="detail-grid">
         <div className="detail-photo">
-          <span className="detail-gallery-mark">WAVE CLUB · DROP 01</span>
+          <span className="detail-gallery-mark"><BrandLogo className="brand-logo-small" /></span>
           {fotos.length > 0 ? (
             <Image className="main" src={fotos[fotoIdx]} alt={`${prod.nombre}, foto ${fotoIdx + 1}`} width={900} height={900} priority fetchPriority="high" sizes="(max-width: 660px) 95vw, 58vw" />
           ) : <ProductArtwork product={prod} />}
@@ -87,7 +88,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
         </div>
 
         <section className="detail-info" aria-labelledby="product-title">
-          <p className="detail-kicker">{prod.categoria || 'Wave Club'} <span>·</span> Edición corta</p>
+          <p className="detail-kicker">{prod.categoria || 'Colección'} <span>·</span> Edición corta</p>
           <h1 id="product-title">{prod.nombre}</h1>
           <p className="detail-price">$ {Number(prod.precio).toFixed(2)}</p>
           <p className="detail-desc">{prod.descripcion || 'Una camisa de algodón con gráfico original, pensada para acompañar tu día y seguir viéndose bien con el uso.'}</p>

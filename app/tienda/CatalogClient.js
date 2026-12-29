@@ -27,7 +27,7 @@ function CatalogContent({ products, variants, unavailable, demo }) {
     <main>
       <section className="tienda-catalog" id="catalogo" ref={catalogRef}>
         <div className="catalog-intro">
-          <p className="tienda-eyebrow">WAVE CLUB · CATÁLOGO COMPLETO</p>
+          <p className="tienda-eyebrow">CATÁLOGO COMPLETO</p>
           <div className="tienda-catalog-heading"><h1>Todas las camisas</h1><button type="button" className="tienda-bag" onClick={cart.openBag}>Bolsa <span>{cart.count}</span></button></div>
         </div>
         {demo && <p className="tienda-note">Productos de muestra. Conecta Supabase para ver el inventario real.</p>}

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
+import BrandLogo from './BrandLogo';
 import CartProvider from './CartProvider';
 import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
@@ -30,7 +31,7 @@ function colorDeTela(name) {
   return COLORES.find((item) => item.name.toLowerCase() === String(name).toLowerCase()) || { name: name || 'Único', hex: '#86a3ce' };
 }
 function ShirtArtwork({ producto, color, palette }) {
-  const category = producto?.categoria || 'WAVE CLUB';
+  const category = producto?.categoria || 'Colección';
   return (
     <svg viewBox="0 0 440 440" className="campaign-shirt" role="img" aria-label={`Ilustración de camisa ${producto?.nombre || 'Wave Club'}`}>
       <ellipse cx="220" cy="388" rx="132" ry="18" fill="#334f69" opacity=".14" />
@@ -39,7 +40,7 @@ function ShirtArtwork({ producto, color, palette }) {
       <circle cx="220" cy="202" r="45" fill="var(--sky-100)" />
       <path d="M194 202q26-31 52 0m-43 17q17 17 34 0" fill="none" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
       <text x="220" y="300" textAnchor="middle" fill="var(--sky-100)" fontFamily="Arial, sans-serif" fontSize="14" fontWeight="700" letterSpacing="3">{category.toUpperCase().slice(0, 16)}</text>
-      <text x="220" y="326" textAnchor="middle" fill="var(--sky-100)" fontFamily="Arial, sans-serif" fontSize="8" letterSpacing="2">WAVE CLUB / DROP 01</text>
+      <image href="/wave-club-logo.png" x="185" y="312" width="70" height="38" style={{ filter: 'brightness(0) invert(1)' }} />
     </svg>
   );
 }
@@ -223,15 +224,15 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
               <fieldset className="size-select"><legend>Tu talla</legend><div>{TALLAS.map((item) => <button key={item} type="button" aria-pressed={talla === item} className={talla === item ? 'is-selected' : ''} onClick={() => setTalla(item)}>{item}</button>)}</div><span>{stockActual == null ? 'Consulta disponibilidad' : stockActual > 0 ? 'Disponible' : 'Agotado'}</span></fieldset>
             </div>
             <div className="campaign-buy"><div><span>Desde</span><strong>$ {Number(principal?.precio || 0).toFixed(2)}</strong></div><a href="#coleccion" className="shop-cta">Descubrir la colección <span aria-hidden="true">↗</span></a></div>
-            <div className="campaign-meta"><span>WAVE CLUB</span><span>Hecho con intención, para usarlo mucho.</span></div>
+            <div className="campaign-meta"><BrandLogo className="brand-logo-small" /><span>Hecho con intención, para usarlo mucho.</span></div>
           </div>
           <div className="campaign-visual">
-            <div className="visual-topline"><span>WAVE CLUB / STUDIO</span><span>CAMISA Nº 001</span></div>
+            <div className="visual-topline"><span>STUDIO</span><span>CAMISA Nº 001</span></div>
             <div className="visual-image">
               {principal?.fotos?.length ? <Image src={principal.fotos[0]} alt={principal.nombre} fill priority sizes="(max-width: 800px) 95vw, 52vw" className="campaign-image" /> : <ShirtArtwork producto={principal} color={color} palette={propuesta?.colores} />}
               <span className="visual-index">DROP<br />01</span>
             </div>
-            <div className="visual-caption"><span>{principal?.nombre || 'Wave Club · Drop 01'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>Ver pieza <span aria-hidden="true">↗</span></Link></div>
+            <div className="visual-caption"><span>{principal?.nombre || 'Drop 01'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>Ver pieza <span aria-hidden="true">↗</span></Link></div>
             <span className="visual-side-note">SERIGRAFÍA · ALGODÓN · DISEÑO LOCAL</span>
           </div>
         </section>
@@ -253,7 +254,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
         </section>
 
         <section className="how-to-order" id="como-pedir" aria-labelledby="how-to-title">
-          <div><p className="section-eyebrow">PEDIDOS WAVE CLUB</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
+          <div><p className="section-eyebrow">PEDIDOS</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
           <ol><li><strong>Elige un diseño</strong><span>Entra a la ficha desde la colección.</span></li><li><strong>Selecciona color y talla</strong><span>Consulta la disponibilidad y la guía de medidas.</span></li><li><strong>Escríbenos por WhatsApp</strong><span>Envía tu selección para confirmar el pedido y coordinar la entrega.</span></li></ol>
           <a className="shop-cta" href="#coleccion">Ver colección <span aria-hidden="true">↗</span></a>
           <SizeGuide />
@@ -264,7 +265,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
         <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Solicitar por WhatsApp <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
       </main>
 
-      <footer className="store-footer"><a className="store-logo" href="#inicio">wave club<span>estudio independiente</span></a><p>Camisas para elegirlas una y otra vez.</p><span>© WAVE CLUB · DROP 01</span></footer>
+      <footer className="store-footer"><a className="store-logo" href="#inicio" aria-label="Wave Club, inicio"><BrandLogo /></a><p>Camisas para elegirlas una y otra vez.</p><span>© DROP 01</span></footer>
       {toast && <div className="store-toast" role="status" aria-live="polite">{toast}</div>}
     </div>
     </CartProvider>
