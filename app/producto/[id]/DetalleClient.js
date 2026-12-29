@@ -26,6 +26,7 @@ export default function DetalleClient({ prod, initialVars = [] }) {
   const WHATSAPP_TIENDA = '50379588735';
   const [fotoIdx, setFotoIdx] = useState(0);
   const [talla, setTalla] = useState('M');
+  const [colorElegido, setColorElegido] = useState('');
   const [nombre, setNombre] = useState('');
   const [wsp, setWsp] = useState('');
   const [msg, setMsg] = useState('');
@@ -59,14 +60,17 @@ export default function DetalleClient({ prod, initialVars = [] }) {
 
   if (!prod) return <main className="detail-wrap"><p className="detail-kicker">Pieza no encontrada</p><h1>Volvamos a la colección.</h1><Link className="detail-back" href="/">← Ver camisas</Link></main>;
   const fotos = prod.fotos || [];
-  const stockTalla = initialVars.find((variant) => variant.talla === talla)?.stock ?? null;
+  const colores = [...new Set(initialVars.map((variant) => variant.color || 'Único'))];
+  const color = colorElegido || colores[0] || 'Único';
+  const variantesColor = initialVars.filter((variant) => (variant.color || 'Único') === color);
+  const stockTalla = variantesColor.find((variant) => variant.talla === talla)?.stock ?? (initialVars.length ? 0 : null);
 
   async function pedir(event) {
     event.preventDefault();
     const payload = {
       nombre_cliente: nombre || 'sin nombre',
       whatsapp: wsp || '',
-      items: [{ producto_id: prod.id, nombre: prod.nombre, talla, cantidad: 1 }],
+      items: [{ producto_id: prod.id, nombre: prod.nombre, talla, color, cantidad: 1 }],
       total: prod.precio,
       estado: 'anotado',
     };
@@ -79,7 +83,7 @@ export default function DetalleClient({ prod, initialVars = [] }) {
     setMsg(error ? `No se pudo guardar el pedido: ${error.message}` : 'Pedido recibido. Te escribiremos para confirmar.');
   }
 
-  const whatsAppUrl = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, me interesa ${prod.nombre} en talla ${talla}.`)}`;
+  const whatsAppUrl = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, me interesa ${prod.nombre}, talla ${talla}, color ${color}.${nombre ? ` Soy ${nombre}.` : ''}${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`)}`;
 
   return (
     <>
@@ -105,21 +109,22 @@ export default function DetalleClient({ prod, initialVars = [] }) {
             <div><dt>Corte</dt><dd>{prod.corte || 'Recto'}</dd></div>
             <div><dt>Impresión</dt><dd>{prod.estampado || 'Serigrafía'}</dd></div>
           </dl>
-          <p className="detail-size-label">Selecciona tu talla <span>Guía S — XL</span></p>
+          {colores.length > 1 && <><p className="detail-size-label">Color de tela</p><div className="detail-sizes" role="group" aria-label="Color de tela">{colores.map((item) => <button type="button" key={item} className={color === item ? 'detail-size active' : 'detail-size'} aria-pressed={color === item} onClick={() => { setColorElegido(item); setMsg(''); }}>{item}</button>)}</div></>}
+          <p className="detail-size-label">Selecciona tu talla <span>S — XL</span></p>
           <div className="detail-sizes" role="group" aria-label="Talla">
             {TALLAS.map((size) => {
-              const stock = initialVars.find((variant) => variant.talla === size)?.stock;
-              return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => setTalla(size)} aria-pressed={talla === size} title={stock === undefined ? size : `${size}: ${stock} disponibles`}>{size}</button>;
+              const stock = variantesColor.find((variant) => variant.talla === size)?.stock ?? (initialVars.length ? 0 : undefined);
+              return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => { setTalla(size); setMsg(''); }} aria-pressed={talla === size} title={stock === undefined ? size : `${size}: ${stock > 0 ? 'Disponible' : 'Agotado'}`}>{size}</button>;
             })}
           </div>
-          <p className="size-picked">{stockTalla === null ? 'Talla disponible bajo consulta.' : stockTalla > 0 ? `Hay ${stockTalla} unidades en talla ${talla}.` : `Por ahora no hay stock en talla ${talla}.`}</p>
+          <p className="size-picked" aria-live="polite">{stockTalla === null ? 'Disponibilidad bajo consulta' : stockTalla > 0 ? 'Disponible' : 'Agotado'}</p>
           <form onSubmit={pedir} className="detail-form">
             <label className="visually-hidden" htmlFor="detail-name">Tu nombre</label><input id="detail-name" className="input" placeholder="Tu nombre" autoComplete="name" value={nombre} onChange={(event) => setNombre(event.target.value)} />
             <label className="visually-hidden" htmlFor="detail-phone">Tu WhatsApp</label><input id="detail-phone" className="input" placeholder="Tu WhatsApp" autoComplete="tel" inputMode="tel" value={wsp} onChange={(event) => setWsp(event.target.value)} />
-            <div className="detail-actions"><button className="submit-order" type="submit" disabled={stockTalla === 0}>Anotar talla {talla} <span aria-hidden="true">↗</span></button><a className="detail-whatsapp" target="_blank" rel="noreferrer" href={whatsAppUrl}>WhatsApp</a></div>
+            <div className="detail-actions"><button className="submit-order" type="submit" disabled={stockTalla === 0}>Anotar pedido <span aria-hidden="true">↗</span></button>{stockTalla !== 0 && <a className="detail-whatsapp" target="_blank" rel="noreferrer" href={whatsAppUrl}>WhatsApp</a>}</div>
           </form>
           {msg && <p className="detail-message" role="status" aria-live="polite">{msg}</p>}
-          {initialVars.length > 0 && <table className="stock-table" aria-label="Disponibilidad por talla"><tbody>{initialVars.map((variant) => <tr key={variant.id}><td>Talla {variant.talla}</td><td>{variant.stock} disponibles</td></tr>)}</tbody></table>}
+          {variantesColor.length > 0 && <table className="stock-table" aria-label="Disponibilidad por talla"><tbody>{variantesColor.map((variant) => <tr key={variant.id}><td>Talla {variant.talla}</td><td>{variant.stock > 0 ? 'Disponible' : 'Agotado'}</td></tr>)}</tbody></table>}
         </section>
       </div>
       </main>

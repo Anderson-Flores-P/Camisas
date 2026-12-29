@@ -182,8 +182,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .product-copy > p span { margin: 0 3px; color: var(--sky-400); }
 .product-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .product-foot > span { color: var(--muted); font-size: .57rem; }
-.product-foot button { padding: 0; border: 0; background: transparent; color: var(--ink); font-size: .62rem; font-weight: 800; cursor: pointer; }
-.product-foot button span { margin-left: 8px; color: var(--sky-500); }
+.product-foot a { color: var(--ink); font-size: .62rem; font-weight: 800; text-decoration: none; }
+.product-foot a span { margin-left: 8px; color: var(--sky-500); }
 .empty-results { grid-column: 1 / -1; padding: 35px 0; color: var(--muted); }
 
 /* Studio and order */
