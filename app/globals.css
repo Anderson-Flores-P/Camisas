@@ -221,8 +221,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 /* Product detail */
 .detail-wrap { max-width: 1280px; margin: auto; padding: 35px 30px 90px; }
-.detail-back { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: .68rem; font-weight: 700; text-decoration: none; }
-.detail-back:hover { color: var(--sky-500); }
+.back-link, .tienda-page .back-link { display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 5px 15px 5px 5px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); color: var(--ink); font-size: .8rem; font-weight: 700; line-height: 1.2; text-decoration: none; transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.back-link-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--sky-100); color: var(--ink); }
+.back-link-icon svg { transition: transform 180ms ease; }
+.back-link:hover, .tienda-page .back-link:hover { border-color: var(--sky-400); background: var(--paper); box-shadow: 0 4px 12px rgba(20,43,58,.09); }
+.back-link:hover .back-link-icon svg { transform: translateX(-2px); }
+@media (prefers-reduced-motion: reduce) { .back-link, .back-link-icon svg { transition: none; } }
 .detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; align-items: start; gap: clamp(35px,7vw,95px); margin-top: 22px; }
 .detail-photo { position: relative; min-height: 570px; padding: 30px; display: grid; place-items: center; overflow: hidden; border-radius: 5px; background: var(--sky-100); }
 .detail-photo::before { content: ''; position: absolute; top: 15%; right: -10%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: var(--sky-200); }
@@ -426,32 +430,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .has-color-proposal .size-select button { background: var(--white); }
 .has-color-proposal .size-select button.is-selected { background: var(--sky-500); color: var(--sky-100); }
 .has-color-proposal .category-tabs button.selected { background: var(--sky-100); }
-
-html.motion-ready .campaign-kicker,
-html.motion-ready .campaign h1,
-html.motion-ready .campaign-description,
-html.motion-ready .campaign-controls,
-html.motion-ready .campaign-buy,
-html.motion-ready .campaign-meta,
-html.motion-ready .campaign-visual,
-html.motion-ready .qualities > div,
-html.motion-ready .collection-heading,
-html.motion-ready .shop-card,
-html.motion-ready .studio-note,
-html.motion-ready .order-intro,
-html.motion-ready .order-form { opacity: 0; }
-html.motion-ready .detail-back,
-html.motion-ready .detail-photo,
-html.motion-ready .detail-kicker,
-html.motion-ready .detail-info h1,
-html.motion-ready .detail-price,
-html.motion-ready .detail-desc,
-html.motion-ready .detail-specs > div,
-html.motion-ready .detail-size-label,
-html.motion-ready .detail-size,
-html.motion-ready .size-picked,
-html.motion-ready .detail-form,
-html.motion-ready .stock-table { opacity: 0; }
 
 /* Keep the admin portal overrides after the shared admin and mobile rules. */
 .login-wrap { min-height: calc(100vh - 3px); align-items: center; padding: 56px 24px; background: radial-gradient(ellipse at 85% 12%, rgba(180,216,242,.3), transparent 32%), #f2f6f8; }

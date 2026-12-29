@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-export default function StoreHeader() {
+export default function StoreHeader({ onOpenBag }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
     { href: '/#coleccion', label: 'Colección' },
@@ -18,7 +18,9 @@ export default function StoreHeader() {
         <a className="store-logo" href="/" aria-label="Wave Club, inicio">wave club<span>estudio independiente</span></a>
         <nav className="store-nav" aria-label="Navegación principal">{links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>
         <div className="header-actions">
-          <a className="bag-link" href="/#pedido">Pedir <span aria-hidden="true">↗</span></a>
+          {onOpenBag
+            ? <button type="button" className="bag-link" onClick={onOpenBag}>Bolsa <span aria-hidden="true">↗</span></button>
+            : <a className="bag-link" href="/?bolsa=1#coleccion">Bolsa <span aria-hidden="true">↗</span></a>}
           <button className="mobile-nav-toggle" aria-expanded={menuOpen} aria-controls="store-mobile-nav" onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? 'Cerrar' : 'Menú'}</button>
         </div>
         {menuOpen && <nav id="store-mobile-nav" className="mobile-nav" aria-label="Navegación móvil">{links.map((link) => <a key={link.href} href={link.href} onClick={() => setMenuOpen(false)}>{link.label}</a>)}</nav>}
