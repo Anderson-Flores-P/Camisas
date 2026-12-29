@@ -182,8 +182,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .product-copy > p span { margin: 0 3px; color: var(--sky-400); }
 .product-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .product-foot > span { color: var(--muted); font-size: .57rem; }
-.product-foot button { padding: 0; border: 0; background: transparent; color: var(--ink); font-size: .62rem; font-weight: 800; cursor: pointer; }
-.product-foot button span { margin-left: 8px; color: var(--sky-500); }
+.product-foot a { color: var(--ink); font-size: .62rem; font-weight: 800; text-decoration: none; }
+.product-foot a span { margin-left: 8px; color: var(--sky-500); }
 .empty-results { grid-column: 1 / -1; padding: 35px 0; color: var(--muted); }
 
 /* Studio and order */
@@ -492,3 +492,22 @@ html.motion-ready .stock-table { opacity: 0; }
   .login-card .kicker { margin-bottom: 15px; }
   .login-card .login-sub { margin-bottom: 22px; }
 }
+.collection-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin: 0 0 22px; }
+.collection-filters label { display: grid; gap: 5px; color: var(--muted); font-size: .75rem; font-weight: 700; }
+.collection-filters select, .collection-filters button { min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); color: var(--ink); font: inherit; }
+.collection-filters button { cursor: pointer; font-size: .75rem; }
+.collection-filters > span { padding: 10px 0; color: var(--muted); font-size: .75rem; }
+.how-to-order { padding: 48px max(24px, calc((100vw - 1200px) / 2)); margin-bottom: clamp(32px, 5vw, 80px); background: var(--sky-100); color: var(--ink); scroll-margin-top: 85px; }
+.how-to-order h2 { margin: 6px 0 12px; font-size: clamp(2rem, 5vw, 3.5rem); }
+.how-to-order > p, .how-to-order > div > p, .how-to-order li span { color: var(--muted); }
+.how-to-order ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; padding-left: 24px; margin: 25px 0; }
+.how-to-order li { padding: 12px 8px; }
+.how-to-order li strong, .how-to-order li span { display: block; }
+.how-to-order li span { margin-top: 6px; font-size: .9rem; }
+.size-guide { margin: 16px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); }
+.size-guide summary { cursor: pointer; font-size: .85rem; font-weight: 700; }
+.size-guide p { font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.size-guide-scroll { overflow-x: auto; }
+.size-guide table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.size-guide caption { text-align: left; font-weight: 700; padding: 6px 0; }
+.size-guide th, .size-guide td { padding: 7px; border-bottom: 1px solid var(--line); text-align: left; }

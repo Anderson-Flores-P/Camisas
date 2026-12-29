@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
+import SizeGuide from './SizeGuide';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
@@ -18,13 +19,20 @@ const COLORES = [
   { hex: '#f3f6f3', name: 'Nube' },
   { hex: '#86a3ce', name: 'Azul bruma' },
   { hex: '#263b4a', name: 'Grafito' },
+  { hex: '#ffffff', name: 'Blanco' },
+  { hex: '#171717', name: 'Negro' },
+  { hex: '#2865a8', name: 'Azul' },
+  { hex: '#b52b35', name: 'Rojo' },
 ];
+function colorDeTela(name) {
+  return COLORES.find((item) => item.name.toLowerCase() === String(name).toLowerCase()) || { name: name || 'Único', hex: '#86a3ce' };
+}
 function ShirtArtwork({ producto, color, palette }) {
   const category = producto?.categoria || 'WAVE CLUB';
   return (
     <svg viewBox="0 0 440 440" className="campaign-shirt" role="img" aria-label={`Ilustración de camisa ${producto?.nombre || 'Wave Club'}`}>
       <ellipse cx="220" cy="388" rx="132" ry="18" fill="#334f69" opacity=".14" />
-      <path d="m148 62-54 25-44 71 54 24 19-32v184h194V150l19 32 54-24-44-71-54-25-31 25h-82z" fill={palette?.[2] || producto?.color_base || color.hex} stroke="var(--ink)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="m148 62-54 25-44 71 54 24 19-32v184h194V150l19 32 54-24-44-71-54-25-31 25h-82z" fill={color.hex} stroke="var(--ink)" strokeWidth="4" strokeLinejoin="round" />
       <path d="m170 65 18 29 32 18 32-18 18-29m-50 47v195" fill="none" stroke="var(--sky-100)" strokeWidth="3" opacity=".68" />
       <circle cx="220" cy="202" r="45" fill="var(--sky-100)" />
       <path d="M194 202q26-31 52 0m-43 17q17 17 34 0" fill="none" stroke="var(--ink)" strokeWidth="5" strokeLinecap="round" />
@@ -34,7 +42,7 @@ function ShirtArtwork({ producto, color, palette }) {
   );
 }
 
-function ProductCard({ product, stockMap, onAnotar, palette }) {
+function ProductCard({ product, stockMap, palette }) {
   const category = product.categoria || 'General';
   const available = TALLAS.reduce((sum, size) => sum + (stockMap.get(`${product.id}|${size}`) || 0), 0);
   return (
@@ -50,7 +58,7 @@ function ProductCard({ product, stockMap, onAnotar, palette }) {
       <div className="product-copy">
         <div className="product-title-row"><h3><Link href={`/producto/${product.id}`} prefetch>{product.nombre}</Link></h3><strong>$ {Number(product.precio).toFixed(2)}</strong></div>
         <p>{product.tela || 'Algodón 220 g'} <span>·</span> {product.corte || 'Corte recto'}</p>
-        <div className="product-foot"><span>{available > 0 ? `${available} disponibles` : 'Hecha bajo pedido'}</span><button onClick={() => onAnotar(product)}>Elegir talla <span aria-hidden="true">→</span></button></div>
+        <div className="product-foot"><span>{available > 0 ? 'Disponible' : 'Agotado'}</span><Link href={`/producto/${product.id}`}>Elegir talla <span aria-hidden="true">→</span></Link></div>
       </div>
     </article>
   );
@@ -61,13 +69,16 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   const [variantes, setVariantes] = useState(initialVariantes);
   const [cats, setCats] = useState(initialCats);
   const [talla, setTalla] = useState('M');
-  const [color, setColor] = useState(COLORES[0]);
-  const [count, setCount] = useState(0);
+  const [colorElegido, setColor] = useState('');
   const [toast, setToast] = useState('');
   const [nombre, setNombre] = useState('');
   const [wsp, setWsp] = useState('');
   const [catTodoFiltro, setCatTodoFiltro] = useState('Todas');
   const [busqueda, setBusqueda] = useState('');
+  const [filtroColor, setFiltroColor] = useState('');
+  const [filtroTalla, setFiltroTalla] = useState('');
+  const criteriosAnimacion = JSON.stringify([busqueda, filtroColor, filtroTalla]);
+  const criteriosCatalogo = JSON.stringify([busqueda, filtroColor, filtroTalla, variantes]);
   const toastTimer = useRef(null);
   const animationRoot = useRef(null);
   const animationScope = useRef(null);
@@ -145,7 +156,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
       productAnimationScope.current?.revert();
       productAnimationScope.current = null;
     };
-  }, [productos, catTodoFiltro, busqueda]);
+  }, [productos, catTodoFiltro, criteriosAnimacion]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -172,21 +183,29 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
   const stockMap = useMemo(() => {
     const map = new Map();
-    for (const variant of variantes) map.set(`${variant.producto_id}|${variant.talla}`, variant.stock);
+    for (const variant of variantes) {
+      const key = `${variant.producto_id}|${variant.talla}`;
+      map.set(key, (map.get(key) || 0) + Number(variant.stock || 0));
+    }
     return map;
   }, [variantes]);
   const principal = productos.find((product) => product.mostrar_inicio !== false) || productos[0];
+  const coloresPrincipal = [...new Set(variantes.filter((variant) => variant.producto_id === principal?.id).map((variant) => variant.color || 'Único'))].map(colorDeTela);
+  const color = coloresPrincipal.find((item) => item.name === colorElegido) || coloresPrincipal[0] || colorDeTela('Único');
   const todasCats = useMemo(() => {
     const enUso = [...new Set(productos.map((product) => product.categoria || 'General'))];
     const orden = cats.filter((category) => enUso.includes(category));
     return [...orden, ...enUso.filter((category) => !orden.includes(category))];
   }, [productos, cats]);
+  const coloresFiltro = useMemo(() => [...new Set(variantes.filter((variant) => Number(variant.stock) > 0 && variant.color).map((variant) => variant.color))].sort((a, b) => a.localeCompare(b, 'es')), [variantes]);
   const todosVisibles = useMemo(() => productos.filter((product) => {
     const categoryMatch = catTodoFiltro === 'Todas' || (product.categoria || 'General') === catTodoFiltro;
     const searchMatch = `${product.nombre} ${product.categoria || ''}`.toLowerCase().includes(busqueda.trim().toLowerCase());
-    return categoryMatch && searchMatch;
-  }), [productos, catTodoFiltro, busqueda]);
-  const stockActual = principal ? stockMap.get(`${principal.id}|${talla}`) : null;
+    const variantMatch = (!filtroColor && !filtroTalla) || variantes.some((variant) => variant.producto_id === product.id && Number(variant.stock) > 0 && (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
+    return categoryMatch && searchMatch && variantMatch;
+  }), [productos, catTodoFiltro, criteriosCatalogo]);
+  const varianteActual = variantes.find((variant) => variant.producto_id === principal?.id && variant.talla === talla && (variant.color || 'Único') === color.name);
+  const stockActual = varianteActual?.stock ?? (coloresPrincipal.length ? 0 : null);
   const temaStyle = propuesta ? {
     '--sky-100': propuesta.ui?.[0] || propuesta.colores[0], '--sky-200': propuesta.ui?.[1] || propuesta.colores[1],
     '--sky-300': propuesta.ui?.[2] || propuesta.colores[1], '--sky-400': propuesta.ui?.[2] || propuesta.colores[2], '--sky-500': propuesta.ui?.[3] || propuesta.colores[3], '--ink': propuesta.ui?.[4] || propuesta.colores[4] || propuesta.colores[3],
@@ -199,14 +218,9 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     toastTimer.current = window.setTimeout(() => setToast(''), 2600);
   }
 
-  function anotar(product) {
-    setCount((current) => current + 1);
-    showToast(`${product.nombre} · talla ${talla} · ${color.name}`);
-  }
-
   async function enviarPedido(event) {
     event.preventDefault();
-    if (!principal) return;
+    if (!principal || stockActual === 0) return;
     const payload = {
       nombre_cliente: nombre || 'sin nombre',
       whatsapp: wsp || '',
@@ -225,7 +239,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
   return (
     <div ref={animationRoot} className={`storefront${propuesta ? ' has-color-proposal' : ''}`} style={temaStyle}>
-      <StoreHeader count={count} />
+      <StoreHeader />
 
       <main>
         <section className="campaign" id="inicio">
@@ -234,11 +248,11 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             <h1>La camisa que dice algo <i>de ti.</i></h1>
             <p className="campaign-description">Gráficos originales, algodón cómodo y una forma distinta de llevar lo que te gusta.</p>
             <div className="campaign-controls">
-              <fieldset className="color-select"><legend>Color de tela</legend><div>{COLORES.map((item) => <button key={item.name} type="button" title={item.name} aria-label={item.name} aria-pressed={color.name === item.name} className={color.name === item.name ? 'swatch is-selected' : 'swatch'} style={{ '--swatch': item.hex }} onClick={() => setColor(item)} />)}</div><span>{color.name}</span></fieldset>
-              <fieldset className="size-select"><legend>Tu talla</legend><div>{TALLAS.map((item) => <button key={item} type="button" aria-pressed={talla === item} className={talla === item ? 'is-selected' : ''} onClick={() => setTalla(item)}>{item}</button>)}</div><span>{stockActual == null ? 'Consulta disponibilidad' : `${stockActual} en stock`}</span></fieldset>
+              <fieldset className="color-select"><legend>Color de tela</legend><div>{coloresPrincipal.map((item) => <button key={item.name} type="button" title={item.name} aria-label={item.name} aria-pressed={color.name === item.name} className={color.name === item.name ? 'swatch is-selected' : 'swatch'} style={{ '--swatch': item.hex }} onClick={() => setColor(item.name)} />)}</div><span>{color.name}</span></fieldset>
+              <fieldset className="size-select"><legend>Tu talla</legend><div>{TALLAS.map((item) => <button key={item} type="button" aria-pressed={talla === item} className={talla === item ? 'is-selected' : ''} onClick={() => setTalla(item)}>{item}</button>)}</div><span>{stockActual == null ? 'Consulta disponibilidad' : stockActual > 0 ? 'Disponible' : 'Agotado'}</span></fieldset>
             </div>
             <div className="campaign-buy"><div><span>Desde</span><strong>$ {Number(principal?.precio || 0).toFixed(2)}</strong></div><a href="#coleccion" className="shop-cta">Descubrir la colección <span aria-hidden="true">↗</span></a></div>
-            <div className="campaign-meta"><span>01 / 03</span><span>Hecho con intención, para usarlo mucho.</span></div>
+            <div className="campaign-meta"><span>WAVE CLUB</span><span>Hecho con intención, para usarlo mucho.</span></div>
           </div>
           <div className="campaign-visual">
             <div className="visual-topline"><span>WAVE CLUB / STUDIO</span><span>CAMISA Nº 001</span></div>
@@ -255,13 +269,26 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
         <section className="collection-section" id="coleccion">
           <div className="collection-heading"><div><p className="section-eyebrow">PIEZAS PARA TU ROTACIÓN</p><h2>Elige tu favorita.</h2></div><p>Diseños de edición corta, pensados para combinar con lo que ya te gusta usar.</p></div>
-          <div className="collection-tools"><div className="category-tabs" aria-label="Filtrar por categoría"><button className={catTodoFiltro === 'Todas' ? 'selected' : ''} onClick={() => setCatTodoFiltro('Todas')}>Todo <span>{productos.length}</span></button>{todasCats.map((category) => <button key={category} className={catTodoFiltro === category ? 'selected' : ''} onClick={() => setCatTodoFiltro(category)}>{category}<span>{productos.filter((product) => (product.categoria || 'General') === category).length}</span></button>)}</div><label className="search-box"><span aria-hidden="true">⌕</span><input type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar diseño" aria-label="Buscar diseño" /></label></div>
-          <div className="shop-grid">{todosVisibles.map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} onAnotar={anotar} palette={propuesta?.colores} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con ese nombre. Prueba otra búsqueda.</p>}</div>
+          <div className="collection-tools"><div className="category-tabs" aria-label="Filtrar por categoría"><button className={catTodoFiltro === 'Todas' ? 'selected' : ''} onClick={() => setCatTodoFiltro('Todas')}>Todo <span>{productos.length}</span></button>{todasCats.map((category) => <button key={category} className={catTodoFiltro === category ? 'selected' : ''} onClick={() => setCatTodoFiltro(category)}>{category}<span>{productos.filter((product) => (product.categoria || 'General') === category).length}</span></button>)}</div><label className="search-box"><span aria-hidden="true">⌕</span><input id="buscar" type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar diseño" aria-label="Buscar diseño" /></label></div>
+          <div className="collection-filters" aria-label="Filtros de disponibilidad">
+            <label>Color <select value={filtroColor} onChange={(event) => setFiltroColor(event.target.value)}><option value="">Todos los colores</option>{coloresFiltro.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            <label>Talla <select value={filtroTalla} onChange={(event) => setFiltroTalla(event.target.value)}><option value="">Todas las tallas</option>{TALLAS.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            {(filtroColor || filtroTalla || busqueda || catTodoFiltro !== 'Todas') && <button type="button" onClick={() => { setFiltroColor(''); setFiltroTalla(''); setBusqueda(''); setCatTodoFiltro('Todas'); }}>Limpiar filtros</button>}
+            <span role="status">{todosVisibles.length} {todosVisibles.length === 1 ? 'resultado' : 'resultados'}</span>
+          </div>
+          <div className="shop-grid">{todosVisibles.map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
+        </section>
+
+        <section className="how-to-order" id="como-pedir" aria-labelledby="how-to-title">
+          <div><p className="section-eyebrow">PEDIDOS WAVE CLUB</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
+          <ol><li><strong>Elige un diseño</strong><span>Entra a la ficha desde la colección.</span></li><li><strong>Selecciona color y talla</strong><span>Consulta la disponibilidad y la guía de medidas.</span></li><li><strong>Escríbenos por WhatsApp</strong><span>Envía tu selección para confirmar el pedido y coordinar la entrega.</span></li></ol>
+          <a className="shop-cta" href="#coleccion">Ver colección <span aria-hidden="true">↗</span></a>
+          <SizeGuide />
         </section>
 
         <section className="studio-note" id="nosotros"><div className="studio-label"><span>W / C</span><span>DESDE EL ESTUDIO</span></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
 
-        <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Deja tus datos y te escribiremos para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal}>Anotar pedido <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
+        <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Deja tus datos y te escribiremos para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Anotar pedido <span aria-hidden="true">↗</span></button>{stockActual !== 0 && <a className="detail-whatsapp" target="_blank" rel="noreferrer" href={`https://wa.me/50379588735?text=${encodeURIComponent(`Hola, me interesa ${principal?.nombre}, talla ${talla}, color ${color.name}.${nombre ? ` Soy ${nombre}.` : ""}${wsp ? ` Mi WhatsApp es ${wsp}.` : ""}`)}`}>Pedir por WhatsApp</a>}<small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
       </main>
 
       <footer className="store-footer"><a className="store-logo" href="#inicio">wave club<span>estudio independiente</span></a><p>Camisas para elegirlas una y otra vez.</p><span>© WAVE CLUB · DROP 01</span></footer>
