@@ -1,3 +1,4 @@
+import { notFound } from 'next/navigation';
 import DetalleClient from './DetalleClient';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { mockProductos, mockVariantes } from '../../../lib/mock';
@@ -7,35 +8,29 @@ export const dynamicParams = true;
 
 export async function generateStaticParams() {
   if (!isSupabaseConfigured) return mockProductos.map((p) => ({ id: String(p.id) }));
-  try {
-    const sb = getSupabase();
-    const { data } = await sb.from('productos').select('id').eq('activo', true).limit(100);
-    return (data || []).map((p) => ({ id: String(p.id) }));
-  } catch {
-    return [];
-  }
+  const { data } = await getSupabase().from('productos').select('id').eq('activo', true).limit(100);
+  return (data || []).map((p) => ({ id: String(p.id) }));
 }
 
-export default async function Page({ params }) {
+export default async function Page({ params, searchParams }) {
   const { id } = await params;
+  const query = await searchParams;
+  let product;
+  let variants;
   if (!isSupabaseConfigured) {
-    const prod = mockProductos.find((p) => String(p.id) === String(id)) || mockProductos[0];
-    const vars = mockVariantes.filter((v) => String(v.producto_id) === String(prod?.id));
-    return <DetalleClient prod={prod} initialVars={vars} />;
-  }
-  try {
+    product = mockProductos.find((p) => String(p.id) === id);
+    variants = mockVariantes.filter((v) => String(v.producto_id) === id);
+  } else {
     const sb = getSupabase();
-    const [{ data: p }, { data: v }] = await Promise.all([
-      sb.from('productos').select('id,nombre,precio,categoria,tela,corte,estampado,descripcion,fotos,color_base').eq('id', id).single(),
-      sb.from('variantes').select('id,talla,stock').eq('producto_id', id).order('talla'),
+    const [p, v] = await Promise.all([
+      sb.from('productos').select('id,nombre,precio,categoria,tela,corte,estampado,descripcion,fotos,color_base').eq('id', id).eq('activo', true).maybeSingle(),
+      sb.from('variantes').select('id,talla,color,stock').eq('producto_id', id).order('talla'),
     ]);
-    if (!p) {
-      const prod = mockProductos.find((x) => String(x.id) === String(id)) || null;
-      return <DetalleClient prod={prod} initialVars={[]} />;
-    }
-    return <DetalleClient prod={p} initialVars={v || []} />;
-  } catch {
-    const prod = mockProductos.find((p) => String(p.id) === String(id)) || mockProductos[0];
-    return <DetalleClient prod={prod} initialVars={[]} />;
+    if (p.error || v.error) throw new Error('No se pudo cargar la ficha del producto.');
+    product = p.data;
+    variants = v.data || [];
   }
+  if (!product) notFound();
+  const selected = variants.find((v) => v.color === query.color && v.talla === query.talla);
+  return <DetalleClient prod={product} initialVars={variants} initialColor={selected?.color || ''} initialTalla={selected?.talla || 'M'} desdeTienda={query.origen === 'tienda'} />;
 }

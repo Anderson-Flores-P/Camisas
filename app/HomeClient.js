@@ -5,8 +5,11 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
+import CartProvider from './CartProvider';
+import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
+import { readCatalog } from '../lib/catalog';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 const PROPUESTA_FINAL = {
@@ -42,7 +45,7 @@ function ShirtArtwork({ producto, color, palette }) {
   );
 }
 
-function ProductCard({ product, stockMap, palette }) {
+function ProductCard({ product, stockMap, palette, variants }) {
   const category = product.categoria || 'General';
   const available = TALLAS.reduce((sum, size) => sum + (stockMap.get(`${product.id}|${size}`) || 0), 0);
   return (
@@ -59,15 +62,17 @@ function ProductCard({ product, stockMap, palette }) {
         <div className="product-title-row"><h3><Link href={`/producto/${product.id}`} prefetch>{product.nombre}</Link></h3><strong>$ {Number(product.precio).toFixed(2)}</strong></div>
         <p>{product.tela || 'Algodón 220 g'} <span>·</span> {product.corte || 'Corte recto'}</p>
         <div className="product-foot"><span>{available > 0 ? 'Disponible' : 'Agotado'}</span><Link href={`/producto/${product.id}`}>Elegir talla <span aria-hidden="true">→</span></Link></div>
+        <QuickAdd variants={variants} />
       </div>
     </article>
   );
 }
 
-export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], propuesta = PROPUESTA_FINAL }) {
+export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], initialUnavailable = false, propuesta = PROPUESTA_FINAL }) {
   const [productos, setProductos] = useState(initialProductos);
   const [variantes, setVariantes] = useState(initialVariantes);
   const [cats, setCats] = useState(initialCats);
+  const [catalogError, setCatalogError] = useState(initialUnavailable);
   const [talla, setTalla] = useState('M');
   const [colorElegido, setColor] = useState('');
   const [toast, setToast] = useState('');
@@ -163,17 +168,13 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     let vivo = true;
     async function refresh() {
       try {
-        const sb = getSupabase();
-        const [{ data: prods }, { data: vars }, { data: catData }] = await Promise.all([
-          sb.from('productos').select('*').eq('activo', true).order('created_at'),
-          sb.from('variantes').select('*'),
-          sb.from('categorias').select('nombre').order('nombre'),
-        ]);
+        const { products, variants } = await readCatalog();
         if (!vivo) return;
-        if (prods?.length) setProductos(prods);
-        if (vars) setVariantes(vars);
-        if (catData?.length) setCats(catData.map((item) => item.nombre));
-      } catch { /* conserva los datos renderizados por el servidor */ }
+        setProductos(products);
+        setVariantes(variants);
+        setCats([...new Set(products.map((p) => p.categoria).filter(Boolean))]);
+        setCatalogError(false);
+      } catch { if (vivo) setCatalogError(true); }
     }
     refresh();
     return () => { vivo = false; };
@@ -238,8 +239,9 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   }
 
   return (
+    <CartProvider products={productos} variants={variantes} demo={!isSupabaseConfigured}>
     <div ref={animationRoot} className={`storefront${propuesta ? ' has-color-proposal' : ''}`} style={temaStyle}>
-      <StoreHeader />
+      <StoreHeader onOpenBag={() => window.dispatchEvent(new Event('wave-club-open-bag'))} />
 
       <main>
         <section className="campaign" id="inicio">
@@ -269,6 +271,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
         <section className="collection-section" id="coleccion">
           <div className="collection-heading"><div><p className="section-eyebrow">PIEZAS PARA TU ROTACIÓN</p><h2>Elige tu favorita.</h2></div><p>Diseños de edición corta, pensados para combinar con lo que ya te gusta usar.</p></div>
+          {catalogError && <p role="status">No pudimos actualizar el catálogo. Intenta recargar la página.</p>}
           <div className="collection-tools"><div className="category-tabs" aria-label="Filtrar por categoría"><button className={catTodoFiltro === 'Todas' ? 'selected' : ''} onClick={() => setCatTodoFiltro('Todas')}>Todo <span>{productos.length}</span></button>{todasCats.map((category) => <button key={category} className={catTodoFiltro === category ? 'selected' : ''} onClick={() => setCatTodoFiltro(category)}>{category}<span>{productos.filter((product) => (product.categoria || 'General') === category).length}</span></button>)}</div><label className="search-box"><span aria-hidden="true">⌕</span><input id="buscar" type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar diseño" aria-label="Buscar diseño" /></label></div>
           <div className="collection-filters" aria-label="Filtros de disponibilidad">
             <label>Color <select value={filtroColor} onChange={(event) => setFiltroColor(event.target.value)}><option value="">Todos los colores</option>{coloresFiltro.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
@@ -276,7 +279,8 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             {(filtroColor || filtroTalla || busqueda || catTodoFiltro !== 'Todas') && <button type="button" onClick={() => { setFiltroColor(''); setFiltroTalla(''); setBusqueda(''); setCatTodoFiltro('Todas'); }}>Limpiar filtros</button>}
             <span role="status">{todosVisibles.length} {todosVisibles.length === 1 ? 'resultado' : 'resultados'}</span>
           </div>
-          <div className="shop-grid">{todosVisibles.map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
+          <div className="shop-grid">{todosVisibles.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} variants={variantes.filter((v) => v.producto_id === product.id)} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
+          <div className="collection-more"><Link className="shop-cta" href="/tienda">Ver todas las camisas <span aria-hidden="true">↗</span></Link></div>
         </section>
 
         <section className="how-to-order" id="como-pedir" aria-labelledby="how-to-title">
@@ -294,5 +298,6 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
       <footer className="store-footer"><a className="store-logo" href="#inicio">wave club<span>estudio independiente</span></a><p>Camisas para elegirlas una y otra vez.</p><span>© WAVE CLUB · DROP 01</span></footer>
       {toast && <div className="store-toast" role="status" aria-live="polite">{toast}</div>}
     </div>
+    </CartProvider>
   );
 }

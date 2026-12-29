@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
+import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 
@@ -23,11 +24,11 @@ function ProductArtwork({ product }) {
   );
 }
 
-export default function DetalleClient({ prod, initialVars = [] }) {
+export default function DetalleClient({ prod, initialVars = [], initialColor = '', initialTalla = 'M', desdeTienda = false }) {
   const WHATSAPP_TIENDA = '50379588735';
   const [fotoIdx, setFotoIdx] = useState(0);
-  const [talla, setTalla] = useState('M');
-  const [colorElegido, setColorElegido] = useState('');
+  const [talla, setTalla] = useState(initialTalla);
+  const [colorElegido, setColorElegido] = useState(initialColor);
   const [nombre, setNombre] = useState('');
   const [wsp, setWsp] = useState('');
   const [msg, setMsg] = useState('');
@@ -89,7 +90,7 @@ export default function DetalleClient({ prod, initialVars = [] }) {
     <>
       <StoreHeader />
       <main ref={animationRoot} className="detail-wrap">
-        <Link className="detail-back" href="/#coleccion" prefetch><span aria-hidden="true">←</span> Volver a la colección</Link>
+        <BackLink className="detail-back" href={desdeTienda ? '/tienda' : '/#coleccion'}>{desdeTienda ? 'Volver a la tienda' : 'Volver a la colección'}</BackLink>
       <div className="detail-grid">
         <div className="detail-photo">
           <span className="detail-gallery-mark">WAVE CLUB · DROP 01</span>
