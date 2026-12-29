@@ -8,8 +8,7 @@ import StoreHeader from './StoreHeader';
 import CartProvider from './CartProvider';
 import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
-import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
-import { readCatalog } from '../lib/catalog';
+import { isSupabaseConfigured } from '../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 const PROPUESTA_FINAL = {
@@ -47,7 +46,6 @@ function ShirtArtwork({ producto, color, palette }) {
 
 function ProductCard({ product, stockMap, palette, variants }) {
   const category = product.categoria || 'General';
-  const available = TALLAS.reduce((sum, size) => sum + (stockMap.get(`${product.id}|${size}`) || 0), 0);
   return (
     <article className="shop-card">
       <Link className="product-visual" href={`/producto/${product.id}`} prefetch aria-label={`Ver ${product.nombre}`}>
@@ -61,7 +59,7 @@ function ProductCard({ product, stockMap, palette, variants }) {
       <div className="product-copy">
         <div className="product-title-row"><h3><Link href={`/producto/${product.id}`} prefetch>{product.nombre}</Link></h3><strong>$ {Number(product.precio).toFixed(2)}</strong></div>
         <p>{product.tela || 'Algodón 220 g'} <span>·</span> {product.corte || 'Corte recto'}</p>
-        <div className="product-foot"><span>{available > 0 ? 'Disponible' : 'Agotado'}</span><Link href={`/producto/${product.id}`}>Elegir talla <span aria-hidden="true">→</span></Link></div>
+        <div className="product-foot"><span>Consulta disponibilidad</span><Link href={`/producto/${product.id}`}>Elegir talla <span aria-hidden="true">→</span></Link></div>
         <QuickAdd variants={variants} />
       </div>
     </article>
@@ -163,23 +161,6 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     };
   }, [productos, catTodoFiltro, criteriosAnimacion]);
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    let vivo = true;
-    async function refresh() {
-      try {
-        const { products, variants } = await readCatalog();
-        if (!vivo) return;
-        setProductos(products);
-        setVariantes(variants);
-        setCats([...new Set(products.map((p) => p.categoria).filter(Boolean))]);
-        setCatalogError(false);
-      } catch { if (vivo) setCatalogError(true); }
-    }
-    refresh();
-    return () => { vivo = false; };
-  }, []);
-
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const stockMap = useMemo(() => {
@@ -198,15 +179,15 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     const orden = cats.filter((category) => enUso.includes(category));
     return [...orden, ...enUso.filter((category) => !orden.includes(category))];
   }, [productos, cats]);
-  const coloresFiltro = useMemo(() => [...new Set(variantes.filter((variant) => Number(variant.stock) > 0 && variant.color).map((variant) => variant.color))].sort((a, b) => a.localeCompare(b, 'es')), [variantes]);
+  const coloresFiltro = useMemo(() => [...new Set(variantes.filter((variant) => variant.color).map((variant) => variant.color))].sort((a, b) => a.localeCompare(b, 'es')), [variantes]);
   const todosVisibles = useMemo(() => productos.filter((product) => {
     const categoryMatch = catTodoFiltro === 'Todas' || (product.categoria || 'General') === catTodoFiltro;
     const searchMatch = `${product.nombre} ${product.categoria || ''}`.toLowerCase().includes(busqueda.trim().toLowerCase());
-    const variantMatch = (!filtroColor && !filtroTalla) || variantes.some((variant) => variant.producto_id === product.id && Number(variant.stock) > 0 && (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
+    const variantMatch = (!filtroColor && !filtroTalla) || variantes.some((variant) => variant.producto_id === product.id && (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
     return categoryMatch && searchMatch && variantMatch;
   }), [productos, catTodoFiltro, criteriosCatalogo]);
   const varianteActual = variantes.find((variant) => variant.producto_id === principal?.id && variant.talla === talla && (variant.color || 'Único') === color.name);
-  const stockActual = varianteActual?.stock ?? (coloresPrincipal.length ? 0 : null);
+  const stockActual = null;
   const temaStyle = propuesta ? {
     '--sky-100': propuesta.ui?.[0] || propuesta.colores[0], '--sky-200': propuesta.ui?.[1] || propuesta.colores[1],
     '--sky-300': propuesta.ui?.[2] || propuesta.colores[1], '--sky-400': propuesta.ui?.[2] || propuesta.colores[2], '--sky-500': propuesta.ui?.[3] || propuesta.colores[3], '--ink': propuesta.ui?.[4] || propuesta.colores[4] || propuesta.colores[3],
@@ -219,23 +200,11 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     toastTimer.current = window.setTimeout(() => setToast(''), 2600);
   }
 
-  async function enviarPedido(event) {
+  function enviarPedido(event) {
     event.preventDefault();
-    if (!principal || stockActual === 0) return;
-    const payload = {
-      nombre_cliente: nombre || 'sin nombre',
-      whatsapp: wsp || '',
-      items: [{ producto_id: principal.id, nombre: principal.nombre, talla, color: color.name, cantidad: 1 }],
-      total: principal.precio,
-      estado: 'anotado',
-    };
-    if (!isSupabaseConfigured) {
-      showToast(`Pedido anotado · ${principal.nombre} · talla ${talla}`);
-      return;
-    }
-    const sb = getSupabase();
-    const { error } = await sb.from('pedidos').insert(payload);
-    showToast(error ? `No se pudo guardar el pedido: ${error.message}` : 'Pedido recibido. Te escribiremos para confirmar.');
+    if (!principal) return;
+    const message = `Hola, quiero consultar ${principal.nombre}, talla ${talla}.${nombre ? ` Soy ${nombre}.` : ''}${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`;
+    window.open(`https://wa.me/50379588735?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -292,7 +261,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
         <section className="studio-note" id="nosotros"><div className="studio-label"><span>W / C</span><span>DESDE EL ESTUDIO</span></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
 
-        <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Deja tus datos y te escribiremos para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Anotar pedido <span aria-hidden="true">↗</span></button>{stockActual !== 0 && <a className="detail-whatsapp" target="_blank" rel="noreferrer" href={`https://wa.me/50379588735?text=${encodeURIComponent(`Hola, me interesa ${principal?.nombre}, talla ${talla}, color ${color.name}.${nombre ? ` Soy ${nombre}.` : ""}${wsp ? ` Mi WhatsApp es ${wsp}.` : ""}`)}`}>Pedir por WhatsApp</a>}<small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
+        <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Solicitar por WhatsApp <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
       </main>
 
       <footer className="store-footer"><a className="store-logo" href="#inicio">wave club<span>estudio independiente</span></a><p>Camisas para elegirlas una y otra vez.</p><span>© WAVE CLUB · DROP 01</span></footer>

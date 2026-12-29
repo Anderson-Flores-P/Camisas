@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { useCart } from './CartProvider';
+import { sePuedeSolicitar } from '../lib/tallas';
 
 export default function QuickAdd({ variants }) {
   const cart = useCart();
-  const available = variants.filter((v) => Number(v.stock) > 0);
+  const available = variants.filter(sePuedeSolicitar);
   const colors = [...new Set(available.map((v) => v.color || 'Único'))];
   const [color, setColor] = useState('');
   const [size, setSize] = useState('');

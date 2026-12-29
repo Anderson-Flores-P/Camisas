@@ -13,7 +13,6 @@ export default function Admin() {
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [productos, setProductos] = useState([]);
-  const [variantes, setVariantes] = useState([]);
   const [pedidos, setPedidos] = useState([]);
   const [form, setForm] = useState({ nombre: '', ubicacion: '', categoria: '', precio: '', tela: '', corte: '', color_base: '#232323', descripcion: '', mostrar_inicio: true });
   const [fotoFile, setFotoFile] = useState(null);
@@ -60,7 +59,6 @@ export default function Admin() {
       if (raw) {
         const db = JSON.parse(raw);
         setProductos(db.productos || []);
-        setVariantes(db.variantes || []);
         setPedidos(db.pedidos || []);
         setCategorias(db.categorias?.length ? db.categorias : mockCategorias);
       } else {
@@ -69,14 +67,12 @@ export default function Admin() {
       return;
     }
     const sb = getSupabase();
-    const [{ data: p }, { data: v }, { data: pe }, { data: cats }] = await Promise.all([
+    const [{ data: p }, { data: pe }, { data: cats }] = await Promise.all([
       sb.from('productos').select('*').order('created_at', { ascending: false }),
-      sb.from('variantes').select('*'),
       sb.from('pedidos').select('*').order('created_at', { ascending: false }).limit(100),
       sb.from('categorias').select('*').order('nombre'),
     ]);
     setProductos(p || []);
-    setVariantes(v || []);
     setPedidos(pe || []);
     setCategorias(cats || []);
   }
@@ -106,9 +102,9 @@ export default function Admin() {
       return;
     }
     const sb = getSupabase();
-    const { error } = await sb.from('categorias').insert({ nombre });
+    const { data, error } = await sb.from('categorias').insert({ nombre }).select().single();
     setMsg(error ? dbErrorMsg(error) : `Categoría "${nombre}" creada`);
-    if (!error) { setNuevaCat(''); load(); }
+    if (!error) { setNuevaCat(''); setCategorias((prev) => [...prev, data].sort((a, b) => a.nombre.localeCompare(b.nombre))); }
   }
 
   async function borrarCategoria(id, nombre) {
@@ -122,7 +118,7 @@ export default function Admin() {
     const sb = getSupabase();
     const { error } = await sb.from('categorias').delete().eq('id', id);
     setMsg(error ? dbErrorMsg(error) : 'Categoría borrada');
-    if (!error) load();
+    if (!error) setCategorias((prev) => prev.filter((c) => c.id !== id));
   }
 
   // Si Supabase no tiene una columna (ej. descripcion), el error técnico
@@ -223,7 +219,7 @@ export default function Admin() {
       const sb = getSupabase();
       const { error } = await sb.from('productos').update({ fotos }).eq('id', productoId);
       if (error) setMsg(error.message);
-      else { setMsg('Foto subida'); load(); }
+      else { setMsg('Foto subida'); setProductos((prev) => prev.map((p) => p.id === productoId ? { ...p, fotos } : p)); }
     } catch (e) {
       setMsg('Error subiendo: ' + e.message + ' — ¿corriste supabase/storage.sql?');
     } finally {
@@ -242,8 +238,9 @@ export default function Admin() {
       return;
     }
     const sb = getSupabase();
-    await sb.from('productos').update({ fotos }).eq('id', productoId);
-    load();
+    const { error } = await sb.from('productos').update({ fotos }).eq('id', productoId);
+    if (error) setMsg(dbErrorMsg(error));
+    else setProductos((prev) => prev.map((p) => p.id === productoId ? { ...p, fotos } : p));
   }
 
   async function crearProducto(e) {
@@ -265,19 +262,15 @@ export default function Admin() {
     if (!isSupabaseConfigured) {
       const np = [{ ...payload, id: 'mock-' + Date.now() }, ...productos];
       // crear variantes con stock 0
-      const nv = [...variantes];
-      TALLAS.forEach((t) => nv.push({ id: 'v-' + Date.now() + t, producto_id: np[0].id, talla: t, color: 'Único', stock: 0 }));
-      setProductos(np); setVariantes(nv); saveMock(np, nv, pedidos);
+      setProductos(np); saveMock(np, undefined, pedidos);
       setMsg('Producto creado en modo maqueta');
     } else {
       const sb = getSupabase();
       const { data, error } = await sb.from('productos').insert(payload).select().single();
       if (error) setMsg(dbErrorMsg(error));
       else {
-        // crear variantes base
-        await sb.from('variantes').insert(TALLAS.map((t) => ({ producto_id: data.id, talla: t, color: 'Único', stock: 0 })));
+        setProductos((prev) => [data, ...prev]);
         setMsg('Producto creado');
-        load();
       }
     }
     setForm({ nombre: '', ubicacion: '', categoria: '', precio: '', tela: '', corte: '', color_base: '#232323', descripcion: '', mostrar_inicio: true });
@@ -293,13 +286,13 @@ export default function Admin() {
     const payload = { nombre: editForm.nombre, ubicacion: editForm.ubicacion, categoria: editForm.categoria || 'General', precio: Number(editForm.precio), tela: editForm.tela, corte: editForm.corte, descripcion: editForm.descripcion, mostrar_inicio: editForm.mostrar_inicio !== false, activo: editForm.activo !== false };
     if (!isSupabaseConfigured) {
       const np = productos.map((p) => (p.id === id ? { ...p, ...payload } : p));
-      setProductos(np); saveMock(np, variantes, pedidos);
+      setProductos(np); saveMock(np, undefined, pedidos);
       setMsg('Editado en modo maqueta');
     } else {
       const sb = getSupabase();
       const { error } = await sb.from('productos').update(payload).eq('id', id);
       setMsg(error ? dbErrorMsg(error) : 'Cambios guardados');
-      load();
+      if (!error) setProductos((prev) => prev.map((p) => p.id === id ? { ...p, ...payload } : p));
     }
     setEditingId(null);
   }
@@ -308,49 +301,40 @@ export default function Admin() {
     const nuevo = !valorActual;
     if (!isSupabaseConfigured) {
       const np = productos.map((p) => (p.id === id ? { ...p, [campo]: nuevo } : p));
-      setProductos(np); saveMock(np, variantes, pedidos);
+      setProductos(np); saveMock(np, undefined, pedidos);
       setMsg(`${campo === 'mostrar_inicio' ? 'Visibilidad en inicio' : 'Estado'} actualizado (maqueta)`);
       return;
     }
     const sb = getSupabase();
     const { error } = await sb.from('productos').update({ [campo]: nuevo }).eq('id', id);
     setMsg(error ? dbErrorMsg(error) : 'Actualizado');
-    if (!error) load();
+    if (!error) setProductos((prev) => prev.map((p) => p.id === id ? { ...p, [campo]: nuevo } : p));
   }
 
   async function borrarProducto(id) {
     if (!confirm('¿Borrar producto?')) return;
     if (!isSupabaseConfigured) {
       const np = productos.filter((p) => p.id !== id);
-      setProductos(np); saveMock(np, variantes, pedidos);
+      setProductos(np); saveMock(np, undefined, pedidos);
     } else {
       const sb = getSupabase();
-      await sb.from('productos').delete().eq('id', id);
-      load();
-    }
-  }
-
-  async function cambiarStock(id, delta) {
-    const v = variantes.find((x) => x.id === id);
-    const nuevo = Math.max(0, (v.stock || 0) + delta);
-    if (!isSupabaseConfigured) {
-      const nv = variantes.map((x) => (x.id === id ? { ...x, stock: nuevo } : x));
-      setVariantes(nv); saveMock(productos, nv, pedidos);
-    } else {
-      const sb = getSupabase();
-      await sb.from('variantes').update({ stock: nuevo }).eq('id', id);
-      load();
+      const { error } = await sb.from('productos').delete().eq('id', id);
+      if (error) setMsg(dbErrorMsg(error));
+      else {
+        setProductos((prev) => prev.filter((p) => p.id !== id));
+      }
     }
   }
 
   async function cambiarEstado(id, estado) {
     if (!isSupabaseConfigured) {
       const npe = pedidos.map((p) => (p.id === id ? { ...p, estado } : p));
-      setPedidos(npe); saveMock(productos, variantes, npe);
+      setPedidos(npe); saveMock(productos, undefined, npe);
     } else {
       const sb = getSupabase();
-      await sb.from('pedidos').update({ estado }).eq('id', id);
-      load();
+      const { error } = await sb.from('pedidos').update({ estado }).eq('id', id);
+      if (error) setMsg(dbErrorMsg(error));
+      else setPedidos((prev) => prev.map((p) => p.id === id ? { ...p, estado } : p));
     }
   }
 
@@ -554,28 +538,8 @@ export default function Admin() {
       </div>
 
       <div className="admin-card" style={{ marginTop: 16 }}>
-        <h3>Stock por talla</h3>
-        <div className="stock-list">
-          {productos.length === 0 && <p className="small-note">Sin productos todavía.</p>}
-          {productos.map((p) => (
-            <div className="stock-row" key={p.id}>
-              <span className="stock-name" title={p.nombre}>{p.nombre}</span>
-              <div className="stock-tallas">
-                {TALLAS.map((t) => {
-                  const v = variantes.find((x) => x.producto_id === p.id && x.talla === t);
-                  if (!v) return <span className="stock-talla" key={t}><b>{t} · —</b></span>;
-                  return (
-                    <span className="stock-talla" key={v.id}>
-                      <b>{t} · {v.stock}</b>
-                      <button className="btn-ink slim" onClick={() => cambiarStock(v.id, -1)}>−</button>
-                      <button className="btn-ink slim" onClick={() => cambiarStock(v.id, 1)}>+</button>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
+        <h3>Tallas para solicitar</h3>
+        <p>La tienda ofrece S, M, L y XL bajo confirmación por WhatsApp. No se lleva stock por talla en este panel.</p>
       </div>
 
       <div className="admin-card" style={{ marginTop: 16 }}>

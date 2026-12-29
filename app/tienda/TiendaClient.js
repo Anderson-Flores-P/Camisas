@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { sePuedeSolicitar } from '../../lib/tallas';
 import './tienda.css';
 
 const sizes = ['S', 'M', 'L', 'XL'];
@@ -17,12 +18,12 @@ function ShirtPlaceholder({ color }) {
 
 export function ProductTile({ product, variants, onAdd }) {
   const colors = [...new Set(variants.map(colorName))];
-  const first = variants.find((v) => Number(v.stock) > 0);
+  const first = variants.find(sePuedeSolicitar);
   const [color, setColor] = useState(first ? colorName(first) : colors[0] || '');
   const [size, setSize] = useState(first?.talla || '');
   const colorVariants = variants.filter((v) => colorName(v) === color);
   const selected = colorVariants.find((v) => v.talla === size);
-  const available = selected && Number(selected.stock) > 0;
+  const available = sePuedeSolicitar(selected);
   const detailUrl = '/producto/' + product.id + '?' + new URLSearchParams({ origen: 'tienda', ...(color ? { color } : {}), ...(size ? { talla: size } : {}) }).toString();
   const [added, setAdded] = useState(false);
   const [message, setMessage] = useState('');
@@ -31,7 +32,7 @@ export function ProductTile({ product, variants, onAdd }) {
 
   function changeColor(value) {
     setColor(value);
-    const next = variants.find((v) => colorName(v) === value && Number(v.stock) > 0);
+    const next = variants.find((v) => colorName(v) === value && sePuedeSolicitar(v));
     setSize(next?.talla || '');
     setAdded(false);
   }
@@ -63,7 +64,7 @@ export function ProductTile({ product, variants, onAdd }) {
         </select></label>
         <label>Talla<select value={size} onChange={(e) => { setSize(e.target.value); setAdded(false); }} disabled={!colorVariants.length}>
           {!size && <option value="">Elige talla</option>}
-          {[...colorVariants].sort((a, b) => sizes.indexOf(a.talla) - sizes.indexOf(b.talla)).map((v) => <option key={v.id} value={v.talla} disabled={Number(v.stock) <= 0}>{v.talla}{Number(v.stock) <= 0 ? ' · Agotado' : ''}</option>)}
+          {[...colorVariants].sort((a, b) => sizes.indexOf(a.talla) - sizes.indexOf(b.talla)).map((v) => <option key={v.id} value={v.talla} disabled={!sePuedeSolicitar(v)}>{v.talla}{!sePuedeSolicitar(v) ? ' · Agotado' : ''}</option>)}
         </select></label>
       </div>
       <button className="tienda-add" type="button" disabled={!available} onClick={add}>{added ? 'Añadida a la bolsa ✓' : available ? 'Añadir a la bolsa +' : 'No disponible'}</button>
