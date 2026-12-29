@@ -8,7 +8,7 @@ export default function StoreHeader() {
     { href: '/#coleccion', label: 'Colección' },
     { href: '/#buscar', label: 'Buscar' },
     { href: '/#nosotros', label: 'El estudio' },
-    { href: '/#pedido', label: 'Cómo pedir' },
+    { href: '/#como-pedir', label: 'Cómo pedir' },
   ];
 
   return (

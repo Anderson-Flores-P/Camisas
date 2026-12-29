@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
+import SizeGuide from '../../SizeGuide';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
@@ -48,8 +49,7 @@ export default function DetalleClient({ prod, initialVars = [] }) {
         .add('.detail-size-label', { opacity: [0, 1], translateY: [10, 0] }, '-=300')
         .add('.detail-size', { opacity: [0, 1], scale: [.94, 1], delay: stagger(55) }, '-=310')
         .add('.size-picked', { opacity: [0, 1], translateY: [8, 0] }, '-=260')
-        .add('.detail-form', { opacity: [0, 1], translateY: [14, 0] }, '-=280')
-        .add('.stock-table', { opacity: [0, 1], translateY: [8, 0] }, '-=250');
+        .add('.detail-form', { opacity: [0, 1], translateY: [14, 0] }, '-=280');
     });
 
     return () => {
@@ -118,13 +118,13 @@ export default function DetalleClient({ prod, initialVars = [] }) {
             })}
           </div>
           <p className="size-picked" aria-live="polite">{stockTalla === null ? 'Disponibilidad bajo consulta' : stockTalla > 0 ? 'Disponible' : 'Agotado'}</p>
+          <SizeGuide />
           <form onSubmit={pedir} className="detail-form">
             <label className="visually-hidden" htmlFor="detail-name">Tu nombre</label><input id="detail-name" className="input" placeholder="Tu nombre" autoComplete="name" value={nombre} onChange={(event) => setNombre(event.target.value)} />
             <label className="visually-hidden" htmlFor="detail-phone">Tu WhatsApp</label><input id="detail-phone" className="input" placeholder="Tu WhatsApp" autoComplete="tel" inputMode="tel" value={wsp} onChange={(event) => setWsp(event.target.value)} />
             <div className="detail-actions"><button className="submit-order" type="submit" disabled={stockTalla === 0}>Anotar pedido <span aria-hidden="true">↗</span></button>{stockTalla !== 0 && <a className="detail-whatsapp" target="_blank" rel="noreferrer" href={whatsAppUrl}>WhatsApp</a>}</div>
           </form>
           {msg && <p className="detail-message" role="status" aria-live="polite">{msg}</p>}
-          {variantesColor.length > 0 && <table className="stock-table" aria-label="Disponibilidad por talla"><tbody>{variantesColor.map((variant) => <tr key={variant.id}><td>Talla {variant.talla}</td><td>{variant.stock > 0 ? 'Disponible' : 'Agotado'}</td></tr>)}</tbody></table>}
         </section>
       </div>
       </main>

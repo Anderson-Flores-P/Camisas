@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
+import SizeGuide from './SizeGuide';
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
@@ -74,6 +75,10 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   const [wsp, setWsp] = useState('');
   const [catTodoFiltro, setCatTodoFiltro] = useState('Todas');
   const [busqueda, setBusqueda] = useState('');
+  const [filtroColor, setFiltroColor] = useState('');
+  const [filtroTalla, setFiltroTalla] = useState('');
+  const criteriosAnimacion = JSON.stringify([busqueda, filtroColor, filtroTalla]);
+  const criteriosCatalogo = JSON.stringify([busqueda, filtroColor, filtroTalla, variantes]);
   const toastTimer = useRef(null);
   const animationRoot = useRef(null);
   const animationScope = useRef(null);
@@ -151,7 +156,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
       productAnimationScope.current?.revert();
       productAnimationScope.current = null;
     };
-  }, [productos, catTodoFiltro, busqueda]);
+  }, [productos, catTodoFiltro, criteriosAnimacion]);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -192,11 +197,13 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     const orden = cats.filter((category) => enUso.includes(category));
     return [...orden, ...enUso.filter((category) => !orden.includes(category))];
   }, [productos, cats]);
+  const coloresFiltro = useMemo(() => [...new Set(variantes.filter((variant) => Number(variant.stock) > 0 && variant.color).map((variant) => variant.color))].sort((a, b) => a.localeCompare(b, 'es')), [variantes]);
   const todosVisibles = useMemo(() => productos.filter((product) => {
     const categoryMatch = catTodoFiltro === 'Todas' || (product.categoria || 'General') === catTodoFiltro;
     const searchMatch = `${product.nombre} ${product.categoria || ''}`.toLowerCase().includes(busqueda.trim().toLowerCase());
-    return categoryMatch && searchMatch;
-  }), [productos, catTodoFiltro, busqueda]);
+    const variantMatch = (!filtroColor && !filtroTalla) || variantes.some((variant) => variant.producto_id === product.id && Number(variant.stock) > 0 && (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
+    return categoryMatch && searchMatch && variantMatch;
+  }), [productos, catTodoFiltro, criteriosCatalogo]);
   const varianteActual = variantes.find((variant) => variant.producto_id === principal?.id && variant.talla === talla && (variant.color || 'Único') === color.name);
   const stockActual = varianteActual?.stock ?? (coloresPrincipal.length ? 0 : null);
   const temaStyle = propuesta ? {
@@ -263,7 +270,20 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
         <section className="collection-section" id="coleccion">
           <div className="collection-heading"><div><p className="section-eyebrow">PIEZAS PARA TU ROTACIÓN</p><h2>Elige tu favorita.</h2></div><p>Diseños de edición corta, pensados para combinar con lo que ya te gusta usar.</p></div>
           <div className="collection-tools"><div className="category-tabs" aria-label="Filtrar por categoría"><button className={catTodoFiltro === 'Todas' ? 'selected' : ''} onClick={() => setCatTodoFiltro('Todas')}>Todo <span>{productos.length}</span></button>{todasCats.map((category) => <button key={category} className={catTodoFiltro === category ? 'selected' : ''} onClick={() => setCatTodoFiltro(category)}>{category}<span>{productos.filter((product) => (product.categoria || 'General') === category).length}</span></button>)}</div><label className="search-box"><span aria-hidden="true">⌕</span><input id="buscar" type="search" value={busqueda} onChange={(event) => setBusqueda(event.target.value)} placeholder="Buscar diseño" aria-label="Buscar diseño" /></label></div>
-          <div className="shop-grid">{todosVisibles.map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con ese nombre. Prueba otra búsqueda.</p>}</div>
+          <div className="collection-filters" aria-label="Filtros de disponibilidad">
+            <label>Color <select value={filtroColor} onChange={(event) => setFiltroColor(event.target.value)}><option value="">Todos los colores</option>{coloresFiltro.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            <label>Talla <select value={filtroTalla} onChange={(event) => setFiltroTalla(event.target.value)}><option value="">Todas las tallas</option>{TALLAS.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
+            {(filtroColor || filtroTalla || busqueda || catTodoFiltro !== 'Todas') && <button type="button" onClick={() => { setFiltroColor(''); setFiltroTalla(''); setBusqueda(''); setCatTodoFiltro('Todas'); }}>Limpiar filtros</button>}
+            <span role="status">{todosVisibles.length} {todosVisibles.length === 1 ? 'resultado' : 'resultados'}</span>
+          </div>
+          <div className="shop-grid">{todosVisibles.map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
+        </section>
+
+        <section className="how-to-order" id="como-pedir" aria-labelledby="how-to-title">
+          <div><p className="section-eyebrow">PEDIDOS WAVE CLUB</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
+          <ol><li><strong>Elige un diseño</strong><span>Entra a la ficha desde la colección.</span></li><li><strong>Selecciona color y talla</strong><span>Consulta la disponibilidad y la guía de medidas.</span></li><li><strong>Escríbenos por WhatsApp</strong><span>Envía tu selección para confirmar el pedido y coordinar la entrega.</span></li></ol>
+          <a className="shop-cta" href="#coleccion">Ver colección <span aria-hidden="true">↗</span></a>
+          <SizeGuide />
         </section>
 
         <section className="studio-note" id="nosotros"><div className="studio-label"><span>W / C</span><span>DESDE EL ESTUDIO</span></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
