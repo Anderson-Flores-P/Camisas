@@ -81,7 +81,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .store-announcement a span { margin-left: 5px; color: var(--sky-300); }
 .store-header { position: sticky; top: 0; z-index: 30; min-height: 78px; padding: 0 max(24px, calc((100vw - 1320px) / 2)); display: flex; align-items: center; justify-content: space-between; gap: 28px; border-bottom: 1px solid rgba(20,43,58,.08); background: rgba(248,251,252,.94); backdrop-filter: blur(16px); }
 .store-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.55rem; font-weight: 800; letter-spacing: -.085em; text-decoration: none; white-space: nowrap; }
-.store-logo::before { content: ''; width: 21px; height: 21px; border-radius: 7px 7px 7px 2px; background: var(--sky-500); transform: rotate(-8deg); }
+.store-logo::before { content: none; }
+.brand-logo { display: block; width: 112px; height: auto; object-fit: contain; }
+.brand-logo-small { width: 58px; }
+.campaign-meta .brand-logo-small { width: 52px; }
+.store-footer .brand-logo { width: 88px; }
 .store-logo span { display: block; padding-left: 10px; border-left: 1px solid var(--line); color: var(--muted); font-size: .54rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .store-nav { display: flex; align-items: center; gap: 34px; }
 .store-nav a { color: var(--muted); font-size: .73rem; font-weight: 700; text-decoration: none; transition: color 150ms var(--ease-out); }
@@ -439,6 +443,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .login-aside::after { position: absolute; right: 55px; bottom: 112px; width: 145px; height: 145px; border: 1px solid rgba(201,240,251,.28); border-radius: 50%; content: ''; }
 .login-brand { position: relative; z-index: 1; color: var(--white); font-size: 1rem; font-weight: 900; letter-spacing: -.06em; text-decoration: none; }
 .login-brand span { display: block; margin-top: 3px; color: var(--sky-300); font-size: .49rem; letter-spacing: .2em; }
+.admin-brand-logo { display: block; width: 100px; height: auto; filter: brightness(0) invert(1); }
 .login-aside-copy { position: relative; z-index: 1; max-width: 390px; margin: auto 0; padding: 35px 0; }
 .login-aside-copy > span, .login-aside-foot { color: var(--sky-300); font-size: .56rem; font-weight: 800; letter-spacing: .15em; }
 .login-aside-copy h2 { margin: 18px 0 12px; font-size: clamp(2.8rem,5vw,4.35rem); line-height: .94; letter-spacing: -.075em; }

@@ -53,7 +53,7 @@ export function ProductTile({ product, variants, onAdd }) {
     </Link>
     <div className="tienda-card-body">
       <div className="tienda-card-title"><h3><Link href={detailUrl}>{product.nombre}</Link></h3><strong>{money(product.precio)}</strong></div>
-      <p>{[product.tela, product.corte].filter(Boolean).join(' · ') || 'Camisa Wave Club'}</p>
+          <p>{[product.tela, product.corte].filter(Boolean).join(' · ') || 'Camisa de algodón'}</p>
       {product.descripcion && <p className="tienda-description">{product.descripcion}</p>}
       {product.estampado && <p>Estampado · {product.estampado}</p>}
       <Link className="tienda-detail-link" href={detailUrl}>Ver información completa ↗</Link>

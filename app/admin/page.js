@@ -354,13 +354,13 @@ export default function Admin() {
       <div ref={adminRoot} className="admin-wrap login-wrap">
         <div className="login-layout">
           <aside className="login-aside">
-            <a className="login-brand" href="/">WAVE CLUB <span>CONTROL ROOM</span></a>
+        <a className="login-brand" href="/" aria-label="Wave Club, inicio"><img className="admin-brand-logo" src="/wave-club-logo.png" alt="Wave Club Urban Wear" /><span>CONTROL ROOM</span></a>
             <div className="login-aside-copy">
               <span>01 / TALLER DIGITAL</span>
               <h2>Tu tienda,<br /><i>bajo control.</i></h2>
               <p>Gestiona el catálogo, revisa el stock y sigue cada pedido desde un solo lugar.</p>
             </div>
-            <div className="login-aside-foot"><span>ADMINISTRACIÓN PRIVADA</span><span>© WAVE CLUB</span></div>
+        <div className="login-aside-foot"><span>ADMINISTRACIÓN PRIVADA</span></div>
           </aside>
           <div className="login-card">
           <span className="tape t1" />
