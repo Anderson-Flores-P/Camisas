@@ -194,7 +194,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .studio-note { position: relative; max-width: 1260px; min-height: 340px; margin: 0 auto 95px; padding: 43px 48px; display: grid; grid-template-columns: .65fr 1fr .86fr; align-items: center; gap: 38px; overflow: hidden; border-radius: 7px; background: var(--sky-200); }
 .studio-note::after { content: 'W'; position: absolute; right: -15px; bottom: -144px; color: var(--sky-200); opacity: .18; font-size: 28rem; font-weight: 900; line-height: 1; pointer-events: none; }
 .studio-label { position: relative; z-index: 1; display: grid; align-self: start; gap: 9px; color: #416078; font-size: .55rem; font-weight: 800; letter-spacing: .12em; }
-.studio-label span:first-child { width: 43px; height: 43px; display: grid; place-items: center; border: 1px solid rgba(20,43,58,.22); border-radius: 50%; color: var(--ink); font-size: .65rem; letter-spacing: -.05em; }
+.studio-label .studio-brand-logo { width: 78px; height: auto; object-fit: contain; }
 .studio-message, .studio-copy { position: relative; z-index: 1; }
 .studio-message h2 { font-size: clamp(2.5rem,4.1vw,4rem); }
 .studio-message h2 i { color: #516b9b; font-style: normal; }
@@ -412,7 +412,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .product-copy { padding: 14px 13px 11px; }
   .studio-note { min-height: 0; margin: 0 17px 65px; padding: 25px 21px 28px; grid-template-columns: 1fr; gap: 17px; }
   .studio-label { display: flex; align-items: center; gap: 10px; }
-  .studio-label span:first-child { width: 34px; height: 34px; }
+  .studio-label .studio-brand-logo { width: 60px; height: auto; }
   .studio-message h2 { font-size: 3.15rem; }
   .studio-copy { grid-column: auto; font-size: .74rem; }
   .studio-note::after { right: -30px; bottom: -100px; font-size: 19rem; }

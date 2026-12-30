@@ -2,7 +2,7 @@ import './globals.css';
 
 export const metadata = {
   title: 'WAVE CLUB Studio — Camisas con gráficos originales',
-  description: 'Camisas de algodón con gráficos originales, hechas en series pequeñas. Descubre el Drop 01 de WAVE CLUB Studio.',
+  description: 'Camisas de algodón con gráficos originales, hechas en series pequeñas. Descubre la colección de WAVE CLUB Studio.',
   icons: {
     icon: '/icon.svg',
   },
