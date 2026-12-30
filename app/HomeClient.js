@@ -11,9 +11,7 @@ import CartProvider from './CartProvider';
 import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { COLORES_TELA } from '../lib/tallas';
-
-const TALLAS = ['S', 'M', 'L', 'XL'];
+import { COLORES_TELA, TALLAS } from '../lib/tallas';
 const PROPUESTA_FINAL = {
   id: '5',
   nombre: 'Denim clásico',
@@ -44,7 +42,7 @@ function ShirtArtwork({ producto, color, palette }) {
   );
 }
 
-function ProductCard({ product, stockMap, palette, variants }) {
+function ProductCard({ product, palette, variants }) {
   const category = product.categoria || 'General';
   return (
     <article className="shop-card">
@@ -68,10 +66,10 @@ function ProductCard({ product, stockMap, palette, variants }) {
 
 export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], initialFeaturedId = null, initialUnavailable = false, propuesta = PROPUESTA_FINAL }) {
   const [featuredId, setFeaturedId] = useState(initialFeaturedId);
-  const [productos, setProductos] = useState(initialProductos);
-  const [variantes, setVariantes] = useState(initialVariantes);
-  const [cats, setCats] = useState(initialCats);
-  const [catalogError, setCatalogError] = useState(initialUnavailable);
+  const [productos] = useState(initialProductos);
+  const [variantes] = useState(initialVariantes);
+  const [cats] = useState(initialCats);
+  const [catalogError] = useState(initialUnavailable);
   const [talla, setTalla] = useState('M');
   const [colorElegido, setColor] = useState('');
   const [toast, setToast] = useState('');
@@ -82,7 +80,6 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
   const [filtroColor, setFiltroColor] = useState('');
   const [filtroTalla, setFiltroTalla] = useState('');
   const criteriosAnimacion = JSON.stringify([busqueda, filtroColor, filtroTalla]);
-  const criteriosCatalogo = JSON.stringify([busqueda, filtroColor, filtroTalla, variantes]);
   const toastTimer = useRef(null);
   const animationRoot = useRef(null);
   const animationScope = useRef(null);
@@ -183,16 +180,16 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     }
   }, [initialFeaturedId, initialProductos]);
 
-  const stockMap = useMemo(() => {
+  const variantsByProduct = useMemo(() => {
     const map = new Map();
     for (const variant of variantes) {
-      const key = `${variant.producto_id}|${variant.talla}`;
-      map.set(key, (map.get(key) || 0) + Number(variant.stock || 0));
+      if (!map.has(variant.producto_id)) map.set(variant.producto_id, []);
+      map.get(variant.producto_id).push(variant);
     }
     return map;
   }, [variantes]);
   const principal = productos.find((product) => product.id === featuredId) || productos.find((product) => product.mostrar_inicio !== false) || productos[0];
-  const coloresPrincipal = [...new Set(variantes.filter((variant) => variant.producto_id === principal?.id).map((variant) => variant.color || 'Único'))].map(colorDeTela);
+  const coloresPrincipal = [...new Set((variantsByProduct.get(principal?.id) || []).map((variant) => variant.color || 'Único'))].map(colorDeTela);
   const color = coloresPrincipal.find((item) => item.name === colorElegido) || coloresPrincipal[0] || colorDeTela('Único');
   const todasCats = useMemo(() => {
     const enUso = [...new Set(productos.map((product) => product.categoria || 'General'))];
@@ -200,13 +197,15 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     return [...orden, ...enUso.filter((category) => !orden.includes(category))];
   }, [productos, cats]);
   const coloresFiltro = useMemo(() => [...new Set(variantes.filter((variant) => variant.color).map((variant) => variant.color))].sort((a, b) => a.localeCompare(b, 'es')), [variantes]);
-  const todosVisibles = useMemo(() => productos.filter((product) => {
-    const categoryMatch = catTodoFiltro === 'Todas' || (product.categoria || 'General') === catTodoFiltro;
-    const searchMatch = `${product.nombre} ${product.categoria || ''}`.toLowerCase().includes(busqueda.trim().toLowerCase());
-    const variantMatch = (!filtroColor && !filtroTalla) || variantes.some((variant) => variant.producto_id === product.id && (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
-    return categoryMatch && searchMatch && variantMatch;
-  }), [productos, catTodoFiltro, criteriosCatalogo]);
-  const varianteActual = variantes.find((variant) => variant.producto_id === principal?.id && variant.talla === talla && (variant.color || 'Único') === color.name);
+  const todosVisibles = useMemo(() => {
+    const query = busqueda.trim().toLowerCase();
+    return productos.filter((product) => {
+      const categoryMatch = catTodoFiltro === 'Todas' || (product.categoria || 'General') === catTodoFiltro;
+      const searchMatch = `${product.nombre} ${product.categoria || ''}`.toLowerCase().includes(query);
+      const variantMatch = (!filtroColor && !filtroTalla) || (variantsByProduct.get(product.id) || []).some((variant) => (!filtroColor || variant.color === filtroColor) && (!filtroTalla || variant.talla === filtroTalla));
+      return categoryMatch && searchMatch && variantMatch;
+    });
+  }, [productos, catTodoFiltro, busqueda, filtroColor, filtroTalla, variantsByProduct]);
   const stockActual = null;
   const temaStyle = propuesta ? {
     '--sky-100': propuesta.ui?.[0] || propuesta.colores[0], '--sky-200': propuesta.ui?.[1] || propuesta.colores[1],
@@ -268,7 +267,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             {(filtroColor || filtroTalla || busqueda || catTodoFiltro !== 'Todas') && <button type="button" onClick={() => { setFiltroColor(''); setFiltroTalla(''); setBusqueda(''); setCatTodoFiltro('Todas'); }}>Limpiar filtros</button>}
             <span role="status">{todosVisibles.length} {todosVisibles.length === 1 ? 'resultado' : 'resultados'}</span>
           </div>
-          <div className="shop-grid">{todosVisibles.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} stockMap={stockMap} palette={propuesta?.colores} variants={variantes.filter((v) => v.producto_id === product.id)} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
+          <div className="shop-grid">{todosVisibles.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} palette={propuesta?.colores} variants={variantsByProduct.get(product.id) || []} />)}{todosVisibles.length === 0 && <p className="empty-results">No encontramos camisas con esos filtros. Prueba otra combinación.</p>}</div>
           <div className="collection-more"><Link className="shop-cta" href="/tienda">Ver todas las camisas <span aria-hidden="true">↗</span></Link></div>
         </section>
 
