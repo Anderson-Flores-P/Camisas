@@ -245,7 +245,21 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             <div className="campaign-meta"><BrandLogo className="brand-logo-small" /><span>Hecho con intención, para usarlo mucho.</span></div>
           </div>
           <div className="campaign-visual">
-            <div className="visual-topline"><span>CAMISA DESTACADA</span></div>
+            <div className="visual-topline">
+              <svg className="featured-badge" viewBox="0 0 80 80" role="img" aria-label="Selección Wave Club">
+                <defs>
+                  <path id="badge-top" d="M 15,40 A 25,25 0 0,1 65,40" />
+                  <path id="badge-bottom" d="M 10,40 A 30,30 0 0,0 70,40" />
+                </defs>
+                <circle cx="40" cy="40" r="38" fill="#dcebf6" stroke="#2a4d67" strokeWidth="1.5" />
+                <circle cx="40" cy="40" r="33" fill="none" stroke="#2a4d67" strokeWidth=".8" opacity=".7" />
+                <g fill="#2a4d67" fontFamily="Arial, Helvetica, sans-serif" fontSize="7.5" fontWeight="800" letterSpacing="1">
+                  <text><textPath href="#badge-top" startOffset="50%" textAnchor="middle">WAVE CLUB</textPath></text>
+                  <text><textPath href="#badge-bottom" startOffset="50%" textAnchor="middle">SELECCIÓN</textPath></text>
+                </g>
+                <image href="/wave-club-mark.png" x="20" y="30" width="40" height="20" preserveAspectRatio="xMidYMid meet" />
+              </svg>
+            </div>
             <div className="visual-image">
               {principal?.fotos?.length ? <Image src={principal.fotos[0]} alt={principal.nombre} fill priority sizes="(max-width: 800px) 95vw, 52vw" className="campaign-image" /> : <ShirtArtwork producto={principal} color={color} palette={propuesta?.colores} />}
             </div>
