@@ -104,11 +104,11 @@ export default function CartProvider({ products, variants, demo = false, childre
             <button className="bag-remove" type="button" onClick={() => removeItem(variant.id)}>Quitar</button>
           </div>
         </div>) : <div className="bag-empty"><img className="bag-empty-logo" src="/wave-club-bag.png" alt="Wave Club Urban Wear" /><strong>Tu bolsa está vacía</strong><p>Agrega una camisa de la colección para verla aquí.</p><button type="button" onClick={closeBag}>Seguir explorando</button></div>}</div>
-        <div className="tienda-cart-bottom"><div className="bag-summary"><span>{count} {count === 1 ? 'camisa' : 'camisas'}</span><strong>Total <span>{money(total)}</span></strong></div>
-          <label>Tu nombre (opcional)<input value={customer} onChange={(e) => setCustomer(e.target.value)} autoComplete="name" /></label>
+        <form className="tienda-cart-bottom" onSubmit={(event) => { event.preventDefault(); if (customer.trim() && items.length && !demo) window.open(whatsapp, '_blank', 'noopener,noreferrer'); }}><div className="bag-summary"><span>{count} {count === 1 ? 'camisa' : 'camisas'}</span><strong>Total <span>{money(total)}</span></strong></div>
+          <label><span>Tu nombre <span className="required-mark" aria-hidden="true">*</span></span><input required pattern={'.*\\S.*'} title="Escribe tu nombre" placeholder="¿Cómo te llamas?" value={customer} onChange={(e) => setCustomer(e.target.value)} autoComplete="name" /></label>
           {notice && <p role="status">{notice}</p>}
-          {demo ? <p>La bolsa es de muestra. Conecta Supabase para recibir pedidos reales.</p> : items.length ? <a className="tienda-checkout" href={whatsapp} target="_blank" rel="noreferrer">Pedir por WhatsApp ↗</a> : <button className="tienda-checkout" disabled>Agregar camisas primero</button>}
-        </div>
+          {demo ? <p>La bolsa es de muestra. Conecta Supabase para recibir pedidos reales.</p> : items.length ? <button type="submit" className="tienda-checkout" disabled={!customer.trim()}>Pedir por WhatsApp ↗</button> : <button type="button" className="tienda-checkout" disabled>Agregar camisas primero</button>}
+        </form>
       </div>
     </dialog>
   </CartContext.Provider>;

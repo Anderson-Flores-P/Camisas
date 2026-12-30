@@ -221,8 +221,8 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
   function enviarPedido(event) {
     event.preventDefault();
-    if (!principal) return;
-    const message = `Hola, quiero consultar ${principal.nombre}, talla ${talla}.${nombre ? ` Soy ${nombre}.` : ''}${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`;
+    if (!principal || !nombre.trim()) return;
+    const message = `Hola, quiero consultar ${principal.nombre}, talla ${talla}, color ${color.name}. Soy ${nombre.trim()}.${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`;
     window.open(`https://wa.me/50379588735?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   }
 
@@ -284,7 +284,16 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
         <section className="studio-note" id="nosotros"><div className="studio-label"><span>W / C</span><span>DESDE EL ESTUDIO</span></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
 
-        <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Solicitar por WhatsApp <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
+        <section className="order-section" id="pedido">
+          <div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div>
+          <form className="order-form" onSubmit={enviarPedido}>
+            <div className="form-selected"><span>Camisa de muestra</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div>
+            <p className="sample-note">Esta es la camisa destacada del inicio. <a href="#coleccion">Explora la colección</a> para elegir otro diseño.</p>
+            <label><span>Tu nombre <span className="required-mark" aria-hidden="true">*</span></span><input required pattern={'.*\\S.*'} title="Escribe tu nombre" value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label>
+            <label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label>
+            <button type="submit" className="submit-order" disabled={!principal || stockActual === 0 || !nombre.trim()}>Solicitar por WhatsApp <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small>
+          </form>
+        </section>
       </main>
 
       <StoreFooter />
