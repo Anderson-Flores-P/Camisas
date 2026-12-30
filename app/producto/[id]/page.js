@@ -3,6 +3,7 @@ import DetalleClient from './DetalleClient';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { mockProductos } from '../../../lib/mock';
 import { opcionesTalla, TALLAS, COLORES_TELA } from '../../../lib/tallas';
+import { readCatalog } from '../../../lib/catalog';
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -16,15 +17,11 @@ export async function generateStaticParams() {
 export default async function Page({ params, searchParams }) {
   const { id } = await params;
   const query = await searchParams;
-  let product;
-  if (!isSupabaseConfigured) {
-    product = mockProductos.find((p) => String(p.id) === id);
-  } else {
-    const sb = getSupabase();
-    const p = await sb.from('productos').select('id,nombre,precio,categoria,tela,corte,estampado,descripcion,fotos,color_base').eq('id', id).eq('activo', true).maybeSingle();
-    if (p.error) throw new Error('No se pudo cargar la ficha del producto.');
-    product = p.data;
-  }
+  const { products, variants } = isSupabaseConfigured
+    ? await readCatalog()
+    : { products: mockProductos, variants: opcionesTalla(mockProductos) };
+  const product = products.find((p) => String(p.id) === id);
   if (!product) notFound();
-  return <DetalleClient prod={product} initialVars={opcionesTalla([product])} initialColor={COLORES_TELA.some((color) => color.nombre === query.color) ? query.color : ''} initialTalla={TALLAS.includes(query.talla) ? query.talla : 'M'} desdeTienda={query.origen === 'tienda'} />;
+  const cartProducts = products.map(({ id, nombre, precio }) => ({ id, nombre, precio }));
+  return <DetalleClient prod={product} cartProducts={cartProducts} cartVariants={variants} demo={!isSupabaseConfigured} initialVars={variants.filter((v) => String(v.producto_id) === id)} initialColor={COLORES_TELA.some((color) => color.nombre === query.color) ? query.color : ''} initialTalla={TALLAS.includes(query.talla) ? query.talla : 'M'} desdeTienda={query.origen === 'tienda'} />;
 }
