@@ -80,6 +80,10 @@ export default function CartProvider({ products, variants, demo = false, childre
     });
     return true;
   }
+  function removeItem(id) {
+    setCart((lines) => lines.filter((line) => line.id !== String(id)));
+    setNotice('');
+  }
   const message = ['Hola, quiero pedir estas camisas:', ...items.map(({ product, variant, qty }) =>
     qty + ' × ' + product.nombre + ' · Talla ' + variant.talla + (variant.color ? ' · ' + variant.color : '') + ' · ' + money(Number(product.precio) * qty)),
     'Total: ' + money(total), ...(customer.trim() ? ['Nombre: ' + customer.trim()] : [])].join('\n');
@@ -88,12 +92,19 @@ export default function CartProvider({ products, variants, demo = false, childre
     {children}
     <dialog className={`tienda-dialog${closing ? ' is-closing' : ''}`} aria-label="Tu bolsa" ref={dialog} onClose={() => setOpen(false)} onCancel={(e) => { e.preventDefault(); closeBag(); }} onClick={(e) => { if (e.target === e.currentTarget) closeBag(); }}>
       <div className="tienda-dialog-content">
-        <div className="tienda-cart-head"><h2>Tu bolsa <span>({count})</span></h2><button type="button" onClick={closeBag} aria-label="Cerrar bolsa">×</button></div>
+        <div className="tienda-cart-head">
+          <div><p className="bag-eyebrow">WAVE CLUB / STUDIO</p><h2>Tu bolsa <span>{count}</span></h2></div>
+          <button type="button" onClick={closeBag} aria-label="Cerrar bolsa">×</button>
+        </div>
+        <div className="bag-caption"><span aria-hidden="true" /> Tu selección de camisas</div>
         <div className="tienda-cart-items">{items.length ? items.map(({ product, variant, qty }) => <div className="tienda-cart-item" key={variant.id}>
-          <strong>{product.nombre}</strong><small>Talla {variant.talla}{variant.color ? ` · ${variant.color}` : ''}</small>
-          <div><button type="button" onClick={() => changeQty(variant.id, -1)} aria-label={'Restar ' + product.nombre}>−</button><span>{qty}</span><button type="button" onClick={() => changeQty(variant.id, 1)} aria-label={'Sumar ' + product.nombre}>+</button><b>{money(Number(product.precio) * qty)}</b></div>
-        </div>) : <p>Tu bolsa está vacía.</p>}</div>
-        <div className="tienda-cart-bottom"><strong>Total <span>{money(total)}</span></strong>
+          <div className="bag-thumbnail">{product.fotos?.[0] ? <img src={product.fotos[0]} alt="" /> : <span aria-hidden="true">W / C</span>}</div>
+          <div className="bag-item-info"><strong>{product.nombre}</strong><small>Talla {variant.talla}{variant.color ? ` · ${variant.color}` : ''}</small>
+            <div className="bag-item-controls"><div className="bag-stepper"><button type="button" onClick={() => changeQty(variant.id, -1)} aria-label={'Restar ' + product.nombre}>−</button><span>{qty}</span><button type="button" onClick={() => changeQty(variant.id, 1)} aria-label={'Sumar ' + product.nombre}>+</button></div><b>{money(Number(product.precio) * qty)}</b></div>
+            <button className="bag-remove" type="button" onClick={() => removeItem(variant.id)}>Quitar</button>
+          </div>
+        </div>) : <div className="bag-empty"><span aria-hidden="true">W / C</span><strong>Tu bolsa está vacía</strong><p>Agrega una camisa de la colección para verla aquí.</p><button type="button" onClick={closeBag}>Seguir explorando</button></div>}</div>
+        <div className="tienda-cart-bottom"><div className="bag-summary"><span>{count} {count === 1 ? 'camisa' : 'camisas'}</span><strong>Total <span>{money(total)}</span></strong></div>
           <label>Tu nombre (opcional)<input value={customer} onChange={(e) => setCustomer(e.target.value)} autoComplete="name" /></label>
           {notice && <p role="status">{notice}</p>}
           {demo ? <p>La bolsa es de muestra. Conecta Supabase para recibir pedidos reales.</p> : items.length ? <a className="tienda-checkout" href={whatsapp} target="_blank" rel="noreferrer">Pedir por WhatsApp ↗</a> : <button className="tienda-checkout" disabled>Agregar camisas primero</button>}

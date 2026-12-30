@@ -22,6 +22,6 @@ export default async function Page({ params, searchParams }) {
     : { products: mockProductos, variants: opcionesTalla(mockProductos) };
   const product = products.find((p) => String(p.id) === id);
   if (!product) notFound();
-  const cartProducts = products.map(({ id, nombre, precio }) => ({ id, nombre, precio }));
+  const cartProducts = products.map(({ id, nombre, precio, fotos }) => ({ id, nombre, precio, fotos: fotos?.slice(0, 1) }));
   return <DetalleClient prod={product} cartProducts={cartProducts} cartVariants={variants} demo={!isSupabaseConfigured} initialVars={variants.filter((v) => String(v.producto_id) === id)} initialColor={COLORES_TELA.some((color) => color.nombre === query.color) ? query.color : ''} initialTalla={TALLAS.includes(query.talla) ? query.talla : 'M'} desdeTienda={query.origen === 'tienda'} />;
 }
