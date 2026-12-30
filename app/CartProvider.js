@@ -98,12 +98,12 @@ export default function CartProvider({ products, variants, demo = false, childre
         </div>
         <div className="bag-caption"><span aria-hidden="true" /> Tu selección de camisas</div>
         <div className="tienda-cart-items">{items.length ? items.map(({ product, variant, qty }) => <div className="tienda-cart-item" key={variant.id}>
-          <div className="bag-thumbnail">{product.fotos?.[0] ? <img src={product.fotos[0]} alt="" /> : <span aria-hidden="true">W / C</span>}</div>
+          <div className="bag-thumbnail">{product.fotos?.[0] ? <img src={product.fotos[0]} alt="" /> : <img className="bag-brand-image" src="/wave-club-bag.png" alt="" />}</div>
           <div className="bag-item-info"><strong>{product.nombre}</strong><small>Talla {variant.talla}{variant.color ? ` · ${variant.color}` : ''}</small>
             <div className="bag-item-controls"><div className="bag-stepper"><button type="button" onClick={() => changeQty(variant.id, -1)} aria-label={'Restar ' + product.nombre}>−</button><span>{qty}</span><button type="button" onClick={() => changeQty(variant.id, 1)} aria-label={'Sumar ' + product.nombre}>+</button></div><b>{money(Number(product.precio) * qty)}</b></div>
             <button className="bag-remove" type="button" onClick={() => removeItem(variant.id)}>Quitar</button>
           </div>
-        </div>) : <div className="bag-empty"><span aria-hidden="true">W / C</span><strong>Tu bolsa está vacía</strong><p>Agrega una camisa de la colección para verla aquí.</p><button type="button" onClick={closeBag}>Seguir explorando</button></div>}</div>
+        </div>) : <div className="bag-empty"><img className="bag-empty-logo" src="/wave-club-bag.png" alt="Wave Club Urban Wear" /><strong>Tu bolsa está vacía</strong><p>Agrega una camisa de la colección para verla aquí.</p><button type="button" onClick={closeBag}>Seguir explorando</button></div>}</div>
         <div className="tienda-cart-bottom"><div className="bag-summary"><span>{count} {count === 1 ? 'camisa' : 'camisas'}</span><strong>Total <span>{money(total)}</span></strong></div>
           <label>Tu nombre (opcional)<input value={customer} onChange={(e) => setCustomer(e.target.value)} autoComplete="name" /></label>
           {notice && <p role="status">{notice}</p>}
