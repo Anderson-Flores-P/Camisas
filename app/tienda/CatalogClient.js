@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import StoreHeader from '../StoreHeader';
+import StoreFooter from '../StoreFooter';
 import BackLink from '../BackLink';
 import CartProvider, { useCart } from '../CartProvider';
 import { ProductTile } from './TiendaClient';
@@ -45,6 +46,7 @@ function CatalogContent({ products, variants, unavailable, demo }) {
         <div className="collection-more"><BackLink href="/">Volver al inicio</BackLink></div>
       </section>
     </main>
+    <StoreFooter />
   </div>;
 }
 
