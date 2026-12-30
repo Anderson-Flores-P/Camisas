@@ -17,7 +17,7 @@ export default function RootLayout({ children }) {
       <head>
         {supabaseHost && <link rel="preconnect" href={supabaseHost} crossOrigin="" />}
       </head>
-      <body>
+      <body id="top">
         <div className="grain" aria-hidden="true" />
         {children}
       </body>

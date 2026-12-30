@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { animate, createScope, createTimeline, onScroll } from 'animejs';
 import StoreHeader from './StoreHeader';
 import BrandLogo from './BrandLogo';
+import StoreFooter from './StoreFooter';
 import CartProvider from './CartProvider';
 import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
@@ -287,7 +288,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
         <section className="order-section" id="pedido"><div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div><form className="order-form" onSubmit={enviarPedido}><div className="form-selected"><span>Tu selección</span><strong>{principal?.nombre || 'Explora la colección'}</strong><small>Talla {talla} · {color.name}</small></div><label>Tu nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="¿Cómo te llamas?" autoComplete="name" /></label><label>WhatsApp<input value={wsp} onChange={(event) => setWsp(event.target.value)} placeholder="Número con código de país" autoComplete="tel" inputMode="tel" /></label><button type="submit" className="submit-order" disabled={!principal || stockActual === 0}>Solicitar por WhatsApp <span aria-hidden="true">↗</span></button><small>Sin pago por adelantado. Confirmamos cada pedido contigo.</small></form></section>
       </main>
 
-      <footer className="store-footer"><a className="store-logo" href="#inicio" aria-label="Wave Club, inicio"><BrandLogo /></a><p>Camisas para elegirlas una y otra vez.</p><span>© DROP 01</span></footer>
+      <StoreFooter />
       {toast && <div className="store-toast" role="status" aria-live="polite">{toast}</div>}
     </div>
     </CartProvider>

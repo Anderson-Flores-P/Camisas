@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { animate, createScope, createTimeline, stagger } from 'animejs';
 import StoreHeader from '../../StoreHeader';
+import StoreFooter from '../../StoreFooter';
 import BrandLogo from '../../BrandLogo';
 import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
@@ -116,6 +117,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
         </section>
       </div>
       </main>
+      <StoreFooter />
     </>
   );
 }
