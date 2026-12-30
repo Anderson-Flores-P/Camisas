@@ -257,6 +257,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .detail-size { transition: transform 180ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease; }
 .detail-size:hover { transform: translateY(-2px); }
 .detail-size.active { border-color: var(--ink); background: var(--ink); color: var(--sky-100); }
+.detail-color-picker { margin-bottom: 20px; }
+.detail-color-options { display: flex; flex-wrap: wrap; gap: 12px; padding: 3px; }
+.detail-color-swatch { width: 32px; height: 32px; padding: 0; border: 1px solid rgba(20,43,58,.28); border-radius: 50%; background: var(--swatch); cursor: pointer; }
+.detail-color-swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
+.detail-color-swatch:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
 .size-picked { min-height: 18px; margin: 7px 0 0; color: var(--muted); font-size: .6rem; }
 .detail-form { display: grid; gap: 8px; margin-top: 20px; }
 .detail-form .input { min-height: 41px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--white); color: var(--ink); font-size: .71rem; }

@@ -98,7 +98,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
             <div><dt>Corte</dt><dd>{prod.corte || 'Recto'}</dd></div>
             <div><dt>Impresión</dt><dd>{prod.estampado || 'Serigrafía'}</dd></div>
           </dl>
-          {colores.length > 1 && <><p className="detail-size-label">Color de tela</p><div className="detail-sizes" role="group" aria-label="Color de tela">{colores.map((item) => <button type="button" key={item} className={color === item ? 'detail-size active' : 'detail-size'} aria-pressed={color === item} onClick={() => { setColorElegido(item); setMsg(''); }}>{item}</button>)}</div></>}
+          {colores.length > 1 && <div className="detail-color-picker"><p className="detail-size-label">Color de tela <span>{color}</span></p><div className="detail-color-options" role="group" aria-label="Color de tela">{colores.map((item) => <button type="button" key={item} className="detail-color-swatch" style={{ '--swatch': COLORES_TELA.find((option) => option.nombre === item)?.hex || prod.color_base || '#86a3ce' }} title={item} aria-label={item} aria-pressed={color === item} onClick={() => { setColorElegido(item); setMsg(''); }} />)}</div></div>}
           <p className="detail-size-label">Selecciona tu talla <span>S — XL</span></p>
           <div className="detail-sizes" role="group" aria-label="Talla">
             {TALLAS.map((size) => {
