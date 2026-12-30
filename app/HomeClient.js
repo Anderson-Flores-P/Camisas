@@ -245,13 +245,11 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             <div className="campaign-meta"><BrandLogo className="brand-logo-small" /><span>Hecho con intención, para usarlo mucho.</span></div>
           </div>
           <div className="campaign-visual">
-            <div className="visual-topline"><span>STUDIO</span><span>CAMISA Nº 001</span></div>
+            <div className="visual-topline"><span>CAMISA DESTACADA</span></div>
             <div className="visual-image">
               {principal?.fotos?.length ? <Image src={principal.fotos[0]} alt={principal.nombre} fill priority sizes="(max-width: 800px) 95vw, 52vw" className="campaign-image" /> : <ShirtArtwork producto={principal} color={color} palette={propuesta?.colores} />}
-              <span className="visual-index">SERIE<br />01</span>
             </div>
-            <div className="visual-caption"><span>{principal?.nombre || 'Colección 01'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>Ver pieza <span aria-hidden="true">↗</span></Link></div>
-            <span className="visual-side-note">SERIGRAFÍA · ALGODÓN · DISEÑO LOCAL</span>
+            <div className="visual-caption"><span>{principal?.nombre || 'Colección'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>{principal ? 'Ver pieza' : 'Ver colección'} <span aria-hidden="true">↗</span></Link></div>
           </div>
         </section>
 
