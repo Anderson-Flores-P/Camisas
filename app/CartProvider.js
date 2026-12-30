@@ -12,9 +12,22 @@ export default function CartProvider({ products, variants, demo = false, childre
   const [cart, setCart] = useState([]);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [customer, setCustomer] = useState('');
   const [notice, setNotice] = useState('');
   const dialog = useRef(null);
+  const closeTimer = useRef(null);
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
+
+  function closeBag() {
+    if (closeTimer.current) return;
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+      closeTimer.current = null;
+    }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220);
+  }
   const productMap = useMemo(() => new Map(products.map((p) => [String(p.id), p])), [products]);
   const variantMap = useMemo(() => new Map(variants.map((v) => [String(v.id), v])), [variants]);
   const items = cart.flatMap((line) => {
@@ -68,16 +81,16 @@ export default function CartProvider({ products, variants, demo = false, childre
     return true;
   }
   const message = ['Hola, quiero pedir estas camisas:', ...items.map(({ product, variant, qty }) =>
-    qty + ' × ' + product.nombre + ' · Talla ' + variant.talla + ' · ' + money(Number(product.precio) * qty)),
+    qty + ' × ' + product.nombre + ' · Talla ' + variant.talla + (variant.color ? ' · ' + variant.color : '') + ' · ' + money(Number(product.precio) * qty)),
     'Total: ' + money(total), ...(customer.trim() ? ['Nombre: ' + customer.trim()] : [])].join('\n');
   const whatsapp = 'https://wa.me/50379588735?text=' + encodeURIComponent(message);
   return <CartContext.Provider value={{ add: (id) => changeQty(id, 1), openBag: () => { setNotice(''); setOpen(true); }, count }}>
     {children}
-    <dialog className="tienda-dialog" aria-label="Tu bolsa" ref={dialog} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === e.currentTarget) setOpen(false); }}>
+    <dialog className={`tienda-dialog${closing ? ' is-closing' : ''}`} aria-label="Tu bolsa" ref={dialog} onClose={() => setOpen(false)} onCancel={(e) => { e.preventDefault(); closeBag(); }} onClick={(e) => { if (e.target === e.currentTarget) closeBag(); }}>
       <div className="tienda-dialog-content">
-        <div className="tienda-cart-head"><h2>Tu bolsa</h2><button type="button" onClick={() => setOpen(false)} aria-label="Cerrar bolsa">×</button></div>
+        <div className="tienda-cart-head"><h2>Tu bolsa <span>({count})</span></h2><button type="button" onClick={closeBag} aria-label="Cerrar bolsa">×</button></div>
         <div className="tienda-cart-items">{items.length ? items.map(({ product, variant, qty }) => <div className="tienda-cart-item" key={variant.id}>
-          <strong>{product.nombre}</strong><small>Talla {variant.talla}</small>
+          <strong>{product.nombre}</strong><small>Talla {variant.talla}{variant.color ? ` · ${variant.color}` : ''}</small>
           <div><button type="button" onClick={() => changeQty(variant.id, -1)} aria-label={'Restar ' + product.nombre}>−</button><span>{qty}</span><button type="button" onClick={() => changeQty(variant.id, 1)} aria-label={'Sumar ' + product.nombre}>+</button><b>{money(Number(product.precio) * qty)}</b></div>
         </div>) : <p>Tu bolsa está vacía.</p>}</div>
         <div className="tienda-cart-bottom"><strong>Total <span>{money(total)}</span></strong>

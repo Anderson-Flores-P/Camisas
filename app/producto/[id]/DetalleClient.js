@@ -9,7 +9,8 @@ import StoreFooter from '../../StoreFooter';
 import BrandLogo from '../../BrandLogo';
 import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
-import { COLORES_TELA } from '../../../lib/tallas';
+import CartProvider, { useCart } from '../../CartProvider';
+import { COLORES_TELA, sePuedeSolicitar } from '../../../lib/tallas';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 
@@ -26,13 +27,15 @@ function ProductArtwork({ product, color }) {
   );
 }
 
-export default function DetalleClient({ prod, initialVars = [], initialColor = '', initialTalla = 'M', desdeTienda = false }) {
-  const WHATSAPP_TIENDA = '50379588735';
+export default function DetalleClient({ cartProducts, cartVariants, demo, ...props }) {
+  return <CartProvider products={cartProducts} variants={cartVariants} demo={demo}><ProductDetail {...props} /></CartProvider>;
+}
+
+function ProductDetail({ prod, initialVars = [], initialColor = '', initialTalla = 'M', desdeTienda = false }) {
+  const cart = useCart();
   const [fotoIdx, setFotoIdx] = useState(0);
   const [talla, setTalla] = useState(initialTalla);
   const [colorElegido, setColorElegido] = useState(initialColor);
-  const [nombre, setNombre] = useState('');
-  const [wsp, setWsp] = useState('');
   const [msg, setMsg] = useState('');
   const animationRoot = useRef(null);
   const animationScope = useRef(null);
@@ -52,7 +55,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
         .add('.detail-size-label', { opacity: [0, 1], translateY: [10, 0] }, '-=300')
         .add('.detail-size', { opacity: [0, 1], scale: [.94, 1], delay: stagger(55) }, '-=310')
         .add('.size-picked', { opacity: [0, 1], translateY: [8, 0] }, '-=260')
-        .add('.detail-form', { opacity: [0, 1], translateY: [14, 0] }, '-=280');
+        .add('.detail-actions', { opacity: [0, 1], translateY: [14, 0] }, '-=280');
     });
 
     return () => {
@@ -65,19 +68,21 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
   const fotos = prod.fotos || [];
   const colores = [...new Set(initialVars.map((variant) => variant.color || 'Único'))];
   const color = colorElegido || colores[0] || 'Único';
-  const variantesColor = initialVars.filter((variant) => (variant.color || 'Único') === color);
+  const selected = initialVars.find((variant) => (variant.color || 'Único') === color && variant.talla === talla);
 
-  function pedir(event) {
-    event.preventDefault();
-    window.open(whatsAppUrl, '_blank', 'noopener,noreferrer');
-    setMsg('Envía el mensaje en WhatsApp para confirmar tu solicitud.');
+  function addToBag() {
+    if (!sePuedeSolicitar(selected)) return;
+    if (cart.add(selected.id)) {
+      setMsg('Camisa agregada a la bolsa.');
+      cart.openBag();
+    } else {
+      setMsg('Alcanzaste la cantidad disponible para esta selección.');
+    }
   }
-
-  const whatsAppUrl = `https://wa.me/${WHATSAPP_TIENDA}?text=${encodeURIComponent(`Hola, me interesa ${prod.nombre}, talla ${talla}, color ${color}.${nombre ? ` Soy ${nombre}.` : ''}${wsp ? ` Mi WhatsApp es ${wsp}.` : ''}`)}`;
 
   return (
     <>
-      <StoreHeader />
+      <StoreHeader onOpenBag={cart.openBag} />
       <main ref={animationRoot} className="detail-wrap">
         <BackLink className="detail-back" href={desdeTienda ? '/tienda' : '/#coleccion'}>{desdeTienda ? 'Volver a la tienda' : 'Volver a la colección'}</BackLink>
       <div className="detail-grid">
@@ -106,13 +111,9 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
               return <button type="button" key={size} className={talla === size ? 'detail-size active' : 'detail-size'} onClick={() => { setTalla(size); setMsg(''); }} aria-pressed={talla === size}>{size}</button>;
             })}
           </div>
-          <p className="size-picked" aria-live="polite">Disponibilidad bajo confirmación por WhatsApp</p>
+          <p className="size-picked" aria-live="polite">{sePuedeSolicitar(selected) ? 'Selección disponible' : 'Selección no disponible'}</p>
           <SizeGuide />
-          <form onSubmit={pedir} className="detail-form">
-            <label className="visually-hidden" htmlFor="detail-name">Tu nombre</label><input id="detail-name" className="input" placeholder="Tu nombre" autoComplete="name" value={nombre} onChange={(event) => setNombre(event.target.value)} />
-            <label className="visually-hidden" htmlFor="detail-phone">Tu WhatsApp</label><input id="detail-phone" className="input" placeholder="Tu WhatsApp" autoComplete="tel" inputMode="tel" value={wsp} onChange={(event) => setWsp(event.target.value)} />
-            <div className="detail-actions"><button className="submit-order" type="submit">Solicitar por WhatsApp <span aria-hidden="true">↗</span></button></div>
-          </form>
+          <div className="detail-actions"><button className="submit-order" type="button" disabled={!sePuedeSolicitar(selected)} onClick={addToBag}>Agregar a la bolsa <span aria-hidden="true">+</span></button></div>
           {msg && <p className="detail-message" role="status" aria-live="polite">{msg}</p>}
         </section>
       </div>

@@ -50,6 +50,17 @@
 .tienda-footer { padding: 24px 5%; border-top: 1px solid var(--t-line); color: var(--t-muted); font-size: .85rem; }
 .tienda-dialog { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(420px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; padding: 0; border: 0; background: white; color: var(--t-ink); }
 .tienda-dialog::backdrop { background: #17354a77; }
+.tienda-dialog[open] { animation: bag-enter 300ms cubic-bezier(.23,1,.32,1) both; }
+.tienda-dialog[open]::backdrop { animation: bag-backdrop-in 250ms ease both; }
+.tienda-dialog[open].is-closing { animation: bag-exit 220ms ease-in both; }
+.tienda-dialog[open].is-closing::backdrop { animation: bag-backdrop-out 220ms ease-in both; }
+@keyframes bag-enter { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes bag-exit { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes bag-backdrop-in { from { background: transparent; } to { background: #17354a77; } }
+@keyframes bag-backdrop-out { from { background: #17354a77; } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .tienda-dialog[open], .tienda-dialog[open]::backdrop, .tienda-dialog[open].is-closing, .tienda-dialog[open].is-closing::backdrop { animation: none; }
+}
 .tienda-dialog-content { display: flex; flex-direction: column; height: 100%; padding: 24px; gap: 16px; }
 .tienda-cart-head, .tienda-cart-bottom > strong, .tienda-cart-item > div { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tienda-cart-head h2 { margin: 0; }
