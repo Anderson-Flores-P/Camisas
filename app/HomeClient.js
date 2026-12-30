@@ -234,7 +234,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
       <main>
         <section className="campaign" id="inicio">
           <div className="campaign-copy">
-            <p className="campaign-kicker"><span /> Diseño independiente · Drop 01</p>
+            <p className="campaign-kicker"><span /> Diseño independiente · Colección 01</p>
             <h1>La camisa que dice algo <i>de ti.</i></h1>
             <p className="campaign-description">Gráficos originales, algodón cómodo y una forma distinta de llevar lo que te gusta.</p>
             <div className="campaign-controls">
@@ -248,9 +248,9 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
             <div className="visual-topline"><span>STUDIO</span><span>CAMISA Nº 001</span></div>
             <div className="visual-image">
               {principal?.fotos?.length ? <Image src={principal.fotos[0]} alt={principal.nombre} fill priority sizes="(max-width: 800px) 95vw, 52vw" className="campaign-image" /> : <ShirtArtwork producto={principal} color={color} palette={propuesta?.colores} />}
-              <span className="visual-index">DROP<br />01</span>
+              <span className="visual-index">SERIE<br />01</span>
             </div>
-            <div className="visual-caption"><span>{principal?.nombre || 'Drop 01'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>Ver pieza <span aria-hidden="true">↗</span></Link></div>
+            <div className="visual-caption"><span>{principal?.nombre || 'Colección 01'}</span><Link href={principal ? `/producto/${principal.id}` : '#coleccion'}>Ver pieza <span aria-hidden="true">↗</span></Link></div>
             <span className="visual-side-note">SERIGRAFÍA · ALGODÓN · DISEÑO LOCAL</span>
           </div>
         </section>
@@ -282,7 +282,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
           <SizeGuide />
         </section>
 
-        <section className="studio-note" id="nosotros"><div className="studio-label"><span>W / C</span><span>DESDE EL ESTUDIO</span></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
+        <section className="studio-note" id="nosotros"><div className="studio-label"><BrandLogo className="studio-brand-logo" /></div><div className="studio-message"><p className="section-eyebrow">MENOS MASIVO, MÁS TUYO</p><h2>Pequeños detalles.<br /><i>Otra actitud.</i></h2></div><p className="studio-copy">Diseñamos para quienes encuentran su estilo en las cosas que eligen, mezclan y hacen propias. Cada gráfica empieza aquí y se imprime con cuidado en nuestro taller.</p></section>
 
         <section className="order-section" id="pedido">
           <div className="order-intro"><p className="section-eyebrow">TU PRÓXIMO FAVORITO</p><h2>Cuéntanos qué<br />te gustaría llevar.</h2><p>Envía tu selección por WhatsApp para confirmar el diseño, la talla y la disponibilidad.</p><div className="order-steps"><span><b>01</b> Elige</span><span><b>02</b> Anota tu talla</span><span><b>03</b> Coordinamos</span></div></div>

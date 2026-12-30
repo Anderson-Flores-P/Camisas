@@ -14,7 +14,7 @@ export default function StoreHeader({ onOpenBag }) {
 
   return (
     <>
-      <div className="store-announcement"><span>DROP 01</span><span>Gráficos originales · algodón de alto gramaje</span><a href="/#pedido">Pide la tuya <span aria-hidden="true">↗</span></a></div>
+      <div className="store-announcement"><span>WAVE CLUB</span><span>Gráficos originales · algodón de alto gramaje</span><a href="/#pedido">Pide la tuya <span aria-hidden="true">↗</span></a></div>
       <header className="store-header">
         <a className="store-logo" href="/" aria-label="Wave Club, inicio"><BrandLogo /></a>
         <nav className="store-nav" aria-label="Navegación principal">{links.map((link) => <a key={link.href} href={link.href}>{link.label}</a>)}</nav>
