@@ -8,13 +8,14 @@ import StoreHeader from '../../StoreHeader';
 import BrandLogo from '../../BrandLogo';
 import BackLink from '../../BackLink';
 import SizeGuide from '../../SizeGuide';
+import { COLORES_TELA } from '../../../lib/tallas';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 
-function ProductArtwork({ product }) {
+function ProductArtwork({ product, color }) {
   return (
     <svg viewBox="0 0 440 440" className="campaign-shirt" role="img" aria-label={`Ilustración de ${product.nombre}`}>
-      <path d="m148 62-54 25-44 71 54 24 19-32v184h194V150l19 32 54-24-44-71-54-25-31 25h-82z" fill={product.color_base || '#172d3b'} stroke="#172d3b" strokeWidth="4" strokeLinejoin="round" />
+      <path d="m148 62-54 25-44 71 54 24 19-32v184h194V150l19 32 54-24-44-71-54-25-31 25h-82z" fill={COLORES_TELA.find((item) => item.nombre === color)?.hex || product.color_base || '#172d3b'} stroke="#172d3b" strokeWidth="4" strokeLinejoin="round" />
       <path d="m170 65 18 29 32 18 32-18 18-29m-50 47v195" fill="none" stroke="#c9f0fb" strokeWidth="3" opacity=".68" />
       <circle cx="220" cy="202" r="45" fill="#c9f0fb" />
       <path d="M194 202q26-31 52 0m-43 17q17 17 34 0" fill="none" stroke="#172d3b" strokeWidth="5" strokeLinecap="round" />
@@ -83,7 +84,7 @@ export default function DetalleClient({ prod, initialVars = [], initialColor = '
           <span className="detail-gallery-mark"><BrandLogo className="brand-logo-small" /></span>
           {fotos.length > 0 ? (
             <Image className="main" src={fotos[fotoIdx]} alt={`${prod.nombre}, foto ${fotoIdx + 1}`} width={900} height={900} priority fetchPriority="high" sizes="(max-width: 660px) 95vw, 58vw" />
-          ) : <ProductArtwork product={prod} />}
+          ) : <ProductArtwork product={prod} color={color} />}
           {fotos.length > 1 && <div className="thumbs" aria-label="Fotos del producto">{fotos.map((photo, index) => <button type="button" key={photo} className={index === fotoIdx ? 'active' : ''} onClick={() => setFotoIdx(index)} aria-label={`Ver foto ${index + 1}`}><Image src={photo} alt="" width={80} height={80} /></button>)}</div>}
         </div>
 
