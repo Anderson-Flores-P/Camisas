@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import DetalleClient from './DetalleClient';
 import { getSupabase, isSupabaseConfigured } from '../../../lib/supabase';
 import { mockProductos } from '../../../lib/mock';
-import { opcionesTalla, TALLAS } from '../../../lib/tallas';
+import { opcionesTalla, TALLAS, COLORES_TELA } from '../../../lib/tallas';
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -26,5 +26,5 @@ export default async function Page({ params, searchParams }) {
     product = p.data;
   }
   if (!product) notFound();
-  return <DetalleClient prod={product} initialVars={opcionesTalla([product])} initialTalla={TALLAS.includes(query.talla) ? query.talla : 'M'} desdeTienda={query.origen === 'tienda'} />;
+  return <DetalleClient prod={product} initialVars={opcionesTalla([product])} initialColor={COLORES_TELA.some((color) => color.nombre === query.color) ? query.color : ''} initialTalla={TALLAS.includes(query.talla) ? query.talla : 'M'} desdeTienda={query.origen === 'tienda'} />;
 }

@@ -10,6 +10,7 @@ import CartProvider from './CartProvider';
 import QuickAdd from './QuickAdd';
 import SizeGuide from './SizeGuide';
 import { isSupabaseConfigured } from '../lib/supabase';
+import { COLORES_TELA } from '../lib/tallas';
 
 const TALLAS = ['S', 'M', 'L', 'XL'];
 const PROPUESTA_FINAL = {
@@ -18,14 +19,11 @@ const PROPUESTA_FINAL = {
   colores: ['#C1DDF7', '#94BFDB', '#6D91B9', '#477092', '#2A4D67'],
 };
 const COLORES = [
+  ...COLORES_TELA.map(({ nombre, hex }) => ({ name: nombre, hex })),
   { hex: '#172d3b', name: 'Azul noche' },
   { hex: '#f3f6f3', name: 'Nube' },
   { hex: '#86a3ce', name: 'Azul bruma' },
   { hex: '#263b4a', name: 'Grafito' },
-  { hex: '#ffffff', name: 'Blanco' },
-  { hex: '#171717', name: 'Negro' },
-  { hex: '#2865a8', name: 'Azul' },
-  { hex: '#b52b35', name: 'Rojo' },
 ];
 function colorDeTela(name) {
   return COLORES.find((item) => item.name.toLowerCase() === String(name).toLowerCase()) || { name: name || 'Único', hex: '#86a3ce' };
@@ -67,7 +65,8 @@ function ProductCard({ product, stockMap, palette, variants }) {
   );
 }
 
-export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], initialUnavailable = false, propuesta = PROPUESTA_FINAL }) {
+export default function HomeClient({ initialProductos = [], initialVariantes = [], initialCats = [], initialFeaturedId = null, initialUnavailable = false, propuesta = PROPUESTA_FINAL }) {
+  const [featuredId, setFeaturedId] = useState(initialFeaturedId);
   const [productos, setProductos] = useState(initialProductos);
   const [variantes, setVariantes] = useState(initialVariantes);
   const [cats, setCats] = useState(initialCats);
@@ -164,6 +163,25 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
+  useEffect(() => {
+    const eligible = initialProductos.filter((product) => product.mostrar_inicio !== false);
+    const choices = eligible.length ? eligible : initialProductos;
+    if (!initialFeaturedId || !choices.length) return;
+    try {
+      const key = 'wave-club-last-featured';
+      const previous = sessionStorage.getItem(key);
+      let selected = initialFeaturedId;
+      if (String(selected) === previous && choices.length > 1) {
+        const alternatives = choices.filter((product) => String(product.id) !== previous);
+        selected = alternatives[Math.floor(Math.random() * alternatives.length)].id;
+        setFeaturedId(selected);
+      }
+      sessionStorage.setItem(key, String(selected));
+    } catch {
+      // La selección del servidor sigue funcionando si el navegador bloquea el almacenamiento.
+    }
+  }, [initialFeaturedId, initialProductos]);
+
   const stockMap = useMemo(() => {
     const map = new Map();
     for (const variant of variantes) {
@@ -172,7 +190,7 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
     }
     return map;
   }, [variantes]);
-  const principal = productos.find((product) => product.mostrar_inicio !== false) || productos[0];
+  const principal = productos.find((product) => product.id === featuredId) || productos.find((product) => product.mostrar_inicio !== false) || productos[0];
   const coloresPrincipal = [...new Set(variantes.filter((variant) => variant.producto_id === principal?.id).map((variant) => variant.color || 'Único'))].map(colorDeTela);
   const color = coloresPrincipal.find((item) => item.name === colorElegido) || coloresPrincipal[0] || colorDeTela('Único');
   const todasCats = useMemo(() => {
