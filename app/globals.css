@@ -210,6 +210,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .form-selected span { color: var(--muted); font-size: .55rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .form-selected strong { font-size: .78rem; }
 .form-selected small { color: var(--muted); font-size: .62rem; }
+.sample-note { margin: -8px 0 14px; color: var(--muted); font-size: .7rem; line-height: 1.5; }
+.sample-note a { color: var(--ink); text-underline-offset: 3px; }
+.required-mark { color: #b63243; font-size: 1.15em; font-weight: 800; }
 .order-form label { display: grid; gap: 7px; margin-top: 12px; color: var(--ink); font-size: .63rem; font-weight: 800; }
 .order-form input { min-height: 43px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: #fbfdfe; color: var(--ink); font-size: .72rem; }
 .order-form input::placeholder { color: #8193a0; }
