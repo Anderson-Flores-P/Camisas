@@ -272,9 +272,13 @@ export default function HomeClient({ initialProductos = [], initialVariantes = [
         </section>
 
         <section className="how-to-order" id="como-pedir" aria-labelledby="how-to-title">
-          <div><p className="section-eyebrow">PEDIDOS</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
-          <ol><li><strong>Elige un diseño</strong><span>Entra a la ficha desde la colección.</span></li><li><strong>Selecciona color y talla</strong><span>Consulta la disponibilidad y la guía de medidas.</span></li><li><strong>Escríbenos por WhatsApp</strong><span>Envía tu selección para confirmar el pedido y coordinar la entrega.</span></li></ol>
-          <a className="shop-cta" href="#coleccion">Ver colección <span aria-hidden="true">↗</span></a>
+          <div className="how-to-heading"><div><p className="section-eyebrow">PEDIDOS / WAVE CLUB</p><h2 id="how-to-title">Cómo pedir</h2><p>Elige tu camisa y coordinamos contigo por WhatsApp.</p></div>
+          <a className="shop-cta" href="#coleccion">Ver colección <span aria-hidden="true">↗</span></a></div>
+          <ol>{[
+            ['Elige un diseño', 'Entra a la ficha desde la colección.'],
+            ['Selecciona color y talla', 'Consulta la disponibilidad y la guía de medidas.'],
+            ['Escríbenos por WhatsApp', 'Envía tu selección para confirmar el pedido y coordinar la entrega.'],
+          ].map(([title, description], index) => <li key={title}><span className="how-to-number" aria-hidden="true">0{index + 1}</span><strong>{title}</strong><span>{description}</span></li>)}</ol>
           <SizeGuide />
         </section>
 
